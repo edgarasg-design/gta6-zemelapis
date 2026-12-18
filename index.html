@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>GTA VI — Leonida žemėlapis</title>
-<link rel="preload" as="image" href="map.jpg?v=2">
+<link rel="preload" as="image" href="map.jpg?v=4">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0b0e1a;--panel:#141a2e;--panel2:#1b2340;--txt:#eef1ff;--mut:#9aa6c7;--acc:#ff2e88;--acc2:#00e5ff;--gold:#ffc93c}
@@ -26,9 +26,37 @@ h1 .vi{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-backgrou
 #results .rc{color:var(--mut);font-size:12px}
 #filters{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:rgba(11,14,26,.92);z-index:5;scrollbar-width:none}
 #filters::-webkit-scrollbar{display:none}
+#chapterbar{display:flex;gap:6px;overflow-x:auto;padding:0 10px 8px;background:rgba(11,14,26,.92);z-index:5;scrollbar-width:none;align-items:center}
+#chapterbar::-webkit-scrollbar{display:none}
+#chapterbar .chlbl{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--mut)}
+.chip.ch{padding:5px 10px;font-size:12.5px;border-color:#6e2447}
+.chip.ch.on{background:#3a1230;border-color:var(--acc)}
+#listbtn{flex:0 0 auto;margin-left:auto;border:2px solid var(--acc);background:linear-gradient(90deg,#3a1230,#14263a);color:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:800;cursor:pointer}
+#listpanel{position:absolute;left:0;right:0;bottom:0;height:88%;visibility:hidden;transition:transform .25s,visibility 0s .25s;background:var(--panel);border-top:3px solid var(--acc);border-radius:16px 16px 0 0;z-index:12;transform:translateY(112%);display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.65)}
+#listpanel.show{transform:translateY(0);visibility:visible;transition:transform .25s}
+#listhead{display:flex;align-items:center;gap:8px;padding:13px 14px 9px;border-bottom:1px solid #26305a}
+#listhead h2{font-size:16px}
+#listprog{color:var(--mut);font-size:12px;margin-top:2px}
+#listclose{margin-left:auto;width:34px;height:34px;flex:0 0 auto;border-radius:50%;border:1px solid #33406e;background:var(--panel2);color:#fff;font-size:16px;cursor:pointer}
+#listbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:18px}
+.lgroup{position:sticky;top:0;background:#1d1430;color:#fff;font-size:13px;font-weight:800;padding:8px 14px;border-bottom:1px solid #4a2050;z-index:1;display:flex;gap:8px;align-items:center}
+.lgroup .lprog{margin-left:auto;color:var(--gold);font-size:12px;white-space:nowrap}
+.lgroup .lbar{flex:0 0 64px;height:6px;background:#26305a;border-radius:3px;overflow:hidden}
+.lgroup .lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold))}
+.lrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #20294a;color:var(--txt);padding:9px 14px;cursor:pointer;font-family:inherit}
+.lrow:active,.lrow:hover{background:#1e2a52}
+.lnum{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #ff4081;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#ffb3d1}
+.lrow.done .lnum{background:#1d5c3a;border-color:#3dff8e;color:#fff}
+.lmain{flex:1;min-width:0}
+.lname{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow.done .lname{color:var(--mut);text-decoration:line-through}
+.lsub{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.ltype{flex:0 0 auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid #33406e;color:var(--mut)}
+.ltype.heist{color:var(--gold);border-color:#6e5a1d}.ltype.side{color:#c39bff;border-color:#4a3577}.ltype.story{color:#7fd8ff;border-color:#24506e}
+@media(min-width:760px){#listpanel{left:auto;width:420px;height:100%;border-radius:16px 0 0 0;border-top:none;border-left:3px solid var(--acc)}}
 .chip{flex:0 0 auto;border:2px solid #33406e;background:var(--panel);color:var(--mut);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;opacity:.55}
 .chip.on{opacity:1;color:#fff}
-#mapwrap{position:relative;flex:1;overflow:hidden;background:#19c8c0}
+#mapwrap{position:relative;flex:1;overflow:hidden;background:#86b6d3}
 canvas{position:absolute;inset:0;touch-action:none;display:block}
 #zoomctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:6}
 #zoomctl button{width:42px;height:42px;border-radius:10px;border:1px solid #33406e;background:rgba(20,26,46,.92);color:#fff;font-size:20px;cursor:pointer}
@@ -67,11 +95,16 @@ footer a{color:var(--acc2)}
   </div>
 </header>
 <div id="filters"></div>
+<div id="chapterbar"></div>
 <div id="mapwrap">
   <canvas id="map"></canvas>
   <div id="progress"><span id="progtxt"></span><div id="bar"><div id="barfill"></div></div><div id="progmissions" style="margin-top:4px"></div></div>
   <div id="zoomctl"><button id="zin">+</button><button id="zout">−</button><button id="zreset">⌂</button></div>
   <div id="hint"></div>
+  <section id="listpanel">
+    <div id="listhead"><div><h2 id="listtitle"></h2><div id="listprog"></div></div><button id="listclose">✕</button></div>
+    <div id="listbody"></div>
+  </section>
   <section id="card">
     <button id="close">✕</button>
     <h2 id="cname"></h2>
@@ -547,44 +580,52 @@ const P=[
 const T={
  lt:{sub:"Interaktyvus žemėlapis · vietos iš gidų, žymės apytikslės",search:"Ieškoti vietos, auto, misijos…",hint:"Pirštais: zoom + vilkimas · bakstelėk žymeklį",
   found:"Surasta",of:"iš",how:"Kaip gauti",note:"Pastabos",ok:"✓ Patvirtinta gidų",un:"⚠️ Nepatvirtinta",
-  mark:"✓ Pažymėti kaip surastą",unmark:"↩ Atžymėti (dar nesurasta)",all:"Visi",missions:"Misijos atlikta",mhow:"Pradžia / reikalavimai",mnote:"Aprašymas / atlygis",mmark:"✓ Pažymėti kaip atliktą",munmark:"↩ Atžymėti (dar neatlikta)",story:"Story misija",side:"Šalutinė misija",heist:"Heist / paruošimas",chapter:"Skyrius",anyChapter:"Bet kuris skyrius",
-  foot:"Fonas: oficialus Rockstar Leonida žemėlapis (nemokamas plakatas) (Rockstar, 2026-11-19). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com ir kt. Misijų žymės rodo pradžios rajoną. Ne Rockstar produktas."},
+  mark:"✓ Pažymėti kaip surastą",unmark:"↩ Atžymėti (dar nesurasta)",all:"Visi",missions:"Misijos atlikta",mhow:"Pradžia / reikalavimai",mnote:"Aprašymas / atlygis",mmark:"✓ Pažymėti kaip atliktą",munmark:"↩ Atžymėti (dar neatlikta)",story:"Story misija",side:"Šalutinė misija",heist:"Heist / paruošimas",chapter:"Skyrius",anyChapter:"Bet kuris skyrius",chShort:"sk.",sideShort:"Šalutinės",list:"Sąrašas",missionList:"Misijų sąrašas",
+  foot:"Fonas: tikras in-game pause žemėlapis be didelių county užrašų (Rockstar žaidimo failai, per LeonidaPedia). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com ir kt. Misijų žymės rodo pradžios rajoną. Ne Rockstar produktas."},
  en:{sub:"Interactive map · spots from guides, pins approximate",search:"Search a place, car, mission…",hint:"Pinch to zoom · drag · tap a marker",
   found:"Found",of:"of",how:"How to get it",note:"Notes",ok:"✓ Confirmed by guides",un:"⚠️ Unconfirmed",
-  mark:"✓ Mark as found",unmark:"↩ Unmark (not found yet)",all:"All",missions:"Missions done",mhow:"Start / requirements",mnote:"Description / reward",mmark:"✓ Mark as completed",munmark:"↩ Unmark (not done yet)",story:"Story mission",side:"Side mission",heist:"Heist / setup",chapter:"Chapter",anyChapter:"Any chapter",
-  foot:"Background: official Rockstar Leonida map (free poster) (Rockstar, 19 Nov 2026). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com etc. Mission pins mark the start area. Not a Rockstar product."}
+  mark:"✓ Mark as found",unmark:"↩ Unmark (not found yet)",all:"All",missions:"Missions done",mhow:"Start / requirements",mnote:"Description / reward",mmark:"✓ Mark as completed",munmark:"↩ Unmark (not done yet)",story:"Story mission",side:"Side mission",heist:"Heist / setup",chapter:"Chapter",anyChapter:"Any chapter",chShort:"Ch.",sideShort:"Side",list:"List",missionList:"Mission list",
+  foot:"Background: real in-game pause map without giant county labels (Rockstar game files, via LeonidaPedia). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com etc. Mission pins mark the start area. Not a Rockstar product."}
 };
 let lang=localStorage.getItem("gta6lang")||"lt";
 let found=new Set(JSON.parse(localStorage.getItem("gta6found")||"[]"));
 let activeCats=new Set(Object.keys(CATS));
+let chapterFilter=localStorage.getItem("gta6chapter")||"all"; /* all | 1..5 | side */
+const CHAPTER_NAMES={1:"Just Like Paradise",2:"Paradise Lost",3:"Tits Ass Drug Money",4:"Vice City, Baby",5:"Top of the World, Ma"};
+const missions=()=>P.filter(p=>p.cat==="mission");
+function inChapter(p,f){f=f||chapterFilter;if(p.cat!=="mission"||f==="all")return true;
+ return f==="side"?p.mtype==="side":p.chapter===+f;}
 let selected=null;
 const cv=document.getElementById("map"),ctx=cv.getContext("2d");
 const wrap=document.getElementById("mapwrap");
 let W=0,H=0,DPR=1;
 let view={x:500,y:684,s:0.5}; // center world + scale px per world unit
 function resize(){DPR=Math.min(devicePixelRatio||1,3);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";draw();}
-function fitView(){view={x:500,y:684,s:Math.min(W/1000,H/1368)};draw();}
+function fitView(){view={x:492,y:665,s:Math.min(W/880,H/1240)};draw();} /* land bbox, less empty water */
 const w2s=(x,y)=>[(x-view.x)*view.s+W/2,(y-view.y)*view.s+H/2];
 const s2w=(x,y)=>[(x-W/2)/view.s+view.x,(y-H/2)/view.s+view.y];
 /* ---- real official Leonida map (Rockstar free poster, 2026-11-19), world 1000x1368 ---- */
 const mapImg=new Image();let mapReady=false;
 mapImg.onload=()=>{mapReady=true;draw();};
-mapImg.src="map.jpg?v=2";
-/* Full-resolution tile overlay: original poster 5775x7900 cut into
-   1024px tiles (6x8). Base map.jpg (4400px) shows underneath while
-   tiles load; only visible tiles are fetched and cached. */
-const TILE=1024,IMG_W=5775,IMG_H=7900,SX=IMG_W/1000,SY=IMG_H/1368;
+mapImg.src="map.jpg?v=4";
+/* Clean in-game pause map (no giant county labels), extracted from game
+   files via LeonidaPedia (14336x16384), aligned to poster world coords
+   by land-mask matching (scale 10.29 px/world unit, offset 2002,1320)
+   and cropped to the world extent: 10290x14077. Cut into 2048px tiles
+   (6x7) in tiles2/. Base map.jpg (2200px) shows underneath while tiles
+   load; only visible tiles are fetched and cached. */
+const TILE=2048,IMG_W=10290,IMG_H=14077,SX=IMG_W/1000,SY=IMG_H/1368;
 const tileCache=new Map();
 function getTile(tx,ty){
  const k=tx+"_"+ty;let t=tileCache.get(k);
- if(!t){t=new Image();t.onload=()=>draw();t.src="tiles/"+k+".jpg?v=3";tileCache.set(k,t);}
+ if(!t){t=new Image();t.onload=()=>draw();t.src="tiles2/"+k+".jpg?v=4";tileCache.set(k,t);}
  return t;
 }
 function drawTiles(){
  if(view.s<1.4)return; /* base map is sharp enough below this */
  const[x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);
  const tx0=Math.max(0,Math.floor(x0*SX/TILE)),tx1=Math.min(5,Math.floor(x1*SX/TILE));
- const ty0=Math.max(0,Math.floor(y0*SY/TILE)),ty1=Math.min(7,Math.floor(y1*SY/TILE));
+ const ty0=Math.max(0,Math.floor(y0*SY/TILE)),ty1=Math.min(6,Math.floor(y1*SY/TILE));
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const t=getTile(tx,ty);
   if(!t.complete||!t.naturalWidth)continue;
@@ -595,12 +636,12 @@ function drawTiles(){
 }
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);
- ctx.fillStyle="#19c8c0";ctx.fillRect(0,0,W,H);
+ ctx.fillStyle="#86b6d3";ctx.fillRect(0,0,W,H);
  if(mapReady){const[a,b]=w2s(0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.drawImage(mapImg,a,b,1000*view.s,1368*view.s);drawTiles();}
  drawMarkers();
 }
-function visiblePoints(){return P.filter(p=>activeCats.has(p.cat));}
+function visiblePoints(){return P.filter(p=>activeCats.has(p.cat)&&inChapter(p));}
 /* Declutter: deterministic jitter + gentle repulsion so near-identical
    coordinates never stack exactly on top of each other. Display coords
    (_x,_y) stay within ~10 world units of the real pin. */
@@ -739,11 +780,74 @@ function renderFilters(){
   b.onclick=()=>{activeCats.has(k)?activeCats.delete(k):activeCats.add(k);renderFilters();draw();};
   f.appendChild(b);}
 }
+function chapterStats(f){const ms=missions().filter(p=>inChapter(p,f));
+ return{done:ms.filter(p=>found.has(p.id)).length,total:ms.length};}
+function renderChapterBar(){
+ const bar=$("chapterbar");bar.innerHTML="";
+ const lbl=document.createElement("span");lbl.className="chlbl";lbl.textContent="🎯";bar.appendChild(lbl);
+ const opts=[["all",T[lang].all],["1","1 "+T[lang].chShort],["2","2 "+T[lang].chShort],
+  ["3","3 "+T[lang].chShort],["4","4 "+T[lang].chShort],["5","5 "+T[lang].chShort],
+  ["side","⭐ "+T[lang].sideShort]];
+ for(const[v,label]of opts){
+  const st=chapterStats(v),b=document.createElement("button");
+  b.className="chip ch"+(chapterFilter===v?" on":"");b.dataset.ch=v;
+  b.textContent=label+" ("+st.done+"/"+st.total+")";
+  b.onclick=()=>{chapterFilter=v;localStorage.setItem("gta6chapter",v);
+   if(v!=="all")activeCats.add("mission");
+   renderFilters();renderChapterBar();draw();};
+  bar.appendChild(b);}
+ const lb=document.createElement("button");lb.id="listbtn";
+ lb.textContent="🎯 "+T[lang].list;
+ lb.onclick=()=>{renderList();$("listpanel").classList.add("show");};
+ bar.appendChild(lb);
+}
+function renderList(){
+ $("listtitle").textContent="🎯 "+T[lang].missionList;
+ const all=chapterStats("all"),side=chapterStats("side");
+ $("listprog").textContent=T[lang].missions+": "+all.done+" "+T[lang].of+" "+all.total+
+  " · ⭐ "+T[lang].sideShort+": "+side.done+"/"+side.total;
+ const body=$("listbody");body.innerHTML="";
+ const groups=[1,2,3,4,5,0];
+ for(const ch of groups){
+  const ms=missions().filter(p=>(p.chapter||0)===ch);
+  if(!ms.length)continue;
+  const done=ms.filter(p=>found.has(p.id)).length;
+  const h=document.createElement("div");h.className="lgroup";
+  const t=document.createElement("span");
+  t.textContent=ch?T[lang].chapter+" "+ch+" · "+CHAPTER_NAMES[ch]:"⭐ "+T[lang].anyChapter;
+  const pr=document.createElement("span");pr.className="lprog";pr.textContent=done+"/"+ms.length;
+  const bar=document.createElement("span");bar.className="lbar";
+  const fill=document.createElement("i");fill.style.width=(100*done/ms.length)+"%";bar.appendChild(fill);
+  h.append(t,pr,bar);body.appendChild(h);
+  ms.forEach((p,i)=>{
+   const row=document.createElement("button");
+   row.className="lrow"+(found.has(p.id)?" done":"");row.dataset.id=p.id;
+   const num=document.createElement("span");num.className="lnum";
+   num.textContent=found.has(p.id)?"✓":(i+1);
+   const main=document.createElement("span");main.className="lmain";
+   const nm=document.createElement("div");nm.className="lname";nm.textContent=p.name;
+   const sub=document.createElement("div");sub.className="lsub";sub.textContent="📍 "+p.area;
+   main.append(nm,sub);
+   const tp=document.createElement("span");tp.className="ltype "+p.mtype;
+   tp.textContent=p.mtype==="side"?"⭐":p.mtype==="heist"?"💥":"🎯";
+   tp.title=T[lang][p.mtype];
+   row.append(num,main,tp);
+   row.onclick=()=>{$("listpanel").classList.remove("show");
+    activeCats.add("mission");
+    chapterFilter=p.chapter?String(p.chapter):"side";
+    localStorage.setItem("gta6chapter",chapterFilter);
+    renderFilters();renderChapterBar();goTo(p);};
+   body.appendChild(row);});
+ }
+}
+$("listclose").onclick=()=>$("listpanel").classList.remove("show");
 function renderProgress(){
  $("progtxt").textContent="⭐ "+T[lang].found+": "+found.size+" "+T[lang].of+" "+P.length;
  $("barfill").style.width=(100*found.size/P.length)+"%";
  const ms=P.filter(p=>p.cat==="mission"),md=ms.filter(p=>found.has(p.id)).length;
  $("progmissions").textContent="🎯 "+T[lang].missions+": "+md+" "+T[lang].of+" "+ms.length;
+ renderChapterBar();
+ if($("listpanel").classList.contains("show"))renderList();
 }
 function openCard(p){
  selected=p.id;const c=CATS[p.cat];
@@ -773,7 +877,10 @@ searchEl.addEventListener("input",()=>{
  resEl.innerHTML=hits.map(p=>'<div data-id="'+p.id+'">'+CATS[p.cat].icon+" <b>"+p.name+'</b><br><span class="rc">📍 '+p.area+" · "+CATS[p.cat][lang]+"</span></div>").join("");
  resEl.style.display=hits.length?"block":"none";
  resEl.querySelectorAll("div").forEach(d=>d.onclick=()=>{
-  const p=P.find(x=>x.id===d.dataset.id);activeCats.add(p.cat);renderFilters();
+  const p=P.find(x=>x.id===d.dataset.id);activeCats.add(p.cat);
+  if(p.cat==="mission"&&!inChapter(p)){chapterFilter=p.chapter?String(p.chapter):"side";
+   localStorage.setItem("gta6chapter",chapterFilter);}
+  renderFilters();renderChapterBar();
   resEl.style.display="none";searchEl.value="";searchEl.blur();goTo(p);});
 });
 document.addEventListener("click",e=>{if(!e.target.closest("#searchwrap"))resEl.style.display="none";});
@@ -785,12 +892,15 @@ function applyLang(){
  $("foot").textContent=T[lang].foot;
  $("langbtn").textContent=lang==="lt"?"EN":"LT";
  renderFilters();renderProgress();
+ if($("listpanel").classList.contains("show"))renderList();
  if(selected){const p=P.find(x=>x.id===selected);if(p)openCard(p);}
 }
 $("langbtn").onclick=()=>{lang=lang==="lt"?"en":"lt";localStorage.setItem("gta6lang",lang);applyLang();};
 addEventListener("resize",resize);
 resize();fitView();applyLang();
-window.__gta6={P,CATS,view:()=>view,found:()=>found,goTo,openCard,
+window.__gta6={P,CATS,view:()=>view,found:()=>found,goTo,openCard,visiblePoints,renderList,
+ chapterFilter:()=>chapterFilter,
+ setChapter:v=>{chapterFilter=v;if(v!=="all")activeCats.add("mission");renderFilters();renderChapterBar();draw();},
  setView:(x,y,s)=>{view={x,y,s};draw();}};
 </script>
 </body>
