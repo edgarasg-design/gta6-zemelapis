@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GTA VI — Leonida žemėlapis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0e1a;--panel:#141a2e;--panel2:#1b2340;--txt:#eef1ff;--mut:#9aa6c7;--acc:#ff2e88;--acc2:#00e5ff;--gold:#ffc93c}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#1a0b2e,#0b2a3a);padding:8px 10px;border-bottom:2px solid var(--acc);z-index:30;position:relative}
+.hrow{display:flex;align-items:center;gap:8px}
+h1{font-size:17px;letter-spacing:.5px;white-space:nowrap}
+h1 .vi{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.sub{font-size:11px;color:var(--mut)}
+.spacer{flex:1}
+.langbtn{background:var(--panel2);color:var(--txt);border:1px solid #33406e;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+#searchwrap{position:relative;margin-top:8px}
+#search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #33406e;background:var(--panel);color:var(--txt);font-size:15px;outline:none}
+#search:focus{border-color:var(--acc2)}
+#results{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--panel2);border:1px solid #33406e;border-radius:10px;max-height:46vh;overflow:auto;display:none;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#results div{padding:10px 12px;border-bottom:1px solid #26305a;cursor:pointer;font-size:14px}
+#results div:active,#results div:hover{background:#24305c}
+#results .rc{color:var(--mut);font-size:12px}
+#filters{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:rgba(11,14,26,.92);z-index:5;scrollbar-width:none}
+#filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:2px solid #33406e;background:var(--panel);color:var(--mut);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;cursor:pointer;opacity:.55}
+.chip.on{opacity:1;color:#fff}
+#mapwrap{position:relative;flex:1;overflow:hidden;background:#06283d}
+canvas{position:absolute;inset:0;touch-action:none;display:block}
+#zoomctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:6}
+#zoomctl button{width:42px;height:42px;border-radius:10px;border:1px solid #33406e;background:rgba(20,26,46,.92);color:#fff;font-size:20px;cursor:pointer}
+#progress{position:absolute;left:10px;top:10px;background:rgba(20,26,46,.92);border:1px solid #33406e;border-radius:10px;padding:7px 10px;font-size:12px;z-index:6;min-width:130px}
+#bar{height:6px;background:#26305a;border-radius:3px;margin-top:4px;overflow:hidden}
+#barfill{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));width:0%}
+#hint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(11,14,26,.85);color:var(--mut);font-size:11px;padding:5px 10px;border-radius:999px;z-index:6;white-space:nowrap;pointer-events:none}
+#card{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-top:3px solid var(--acc);border-radius:16px 16px 0 0;padding:14px 16px 18px;z-index:10;transform:translateY(110%);transition:transform .25s;max-height:62%;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+#card.show{transform:translateY(0)}
+#card h2{font-size:18px;padding-right:36px}
+#card .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--panel2);border:1px solid #33406e}
+.tag.ok{color:#3dff8e;border-color:#1d5c3a}
+.tag.un{color:var(--gold);border-color:#6e5a1d}
+#card p{font-size:14px;line-height:1.45;margin:6px 0}
+#card .lbl{color:var(--acc2);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-top:10px}
+#close{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:1px solid #33406e;background:var(--panel2);color:#fff;font-size:16px;cursor:pointer}
+#foundbtn{margin-top:12px;width:100%;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--acc),#ff7a2e);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+#foundbtn.done{background:#1d5c3a}
+footer{background:var(--panel);color:var(--mut);font-size:10.5px;padding:6px 10px;text-align:center;z-index:5}
+footer a{color:var(--acc2)}
+@media(min-width:760px){#card{left:auto;width:420px;border-radius:16px 0 0 0}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="hrow">
+    <div><h1>GTA <span class="vi">VI</span> · LEONIDA</h1><div class="sub" id="subtitle"></div></div>
+    <div class="spacer"></div>
+    <button class="langbtn" id="langbtn">EN</button>
+  </div>
+  <div id="searchwrap">
+    <input id="search" type="search" autocomplete="off">
+    <div id="results"></div>
+  </div>
+</header>
+<div id="filters"></div>
+<div id="mapwrap">
+  <canvas id="map"></canvas>
+  <div id="progress"><span id="progtxt"></span><div id="bar"><div id="barfill"></div></div></div>
+  <div id="zoomctl"><button id="zin">+</button><button id="zout">−</button><button id="zreset">⌂</button></div>
+  <div id="hint"></div>
+  <section id="card">
+    <button id="close">✕</button>
+    <h2 id="cname"></h2>
+    <div class="meta" id="cmeta"></div>
+    <div class="lbl" id="lhow"></div><p id="chow"></p>
+    <div class="lbl" id="lnote"></div><p id="cnote"></p>
+    <button id="foundbtn"></button>
+  </section>
+</div>
+<footer id="foot"></footer>
+</div>
+<script>
+"use strict";
+const CATS={
+ car:{icon:"🚗",color:"#ff2e88",lt:"Reti auto",en:"Rare cars"},
+ bank:{icon:"🏦",color:"#ffc93c",lt:"Bankai",en:"Banks"},
+ gun:{icon:"🔫",color:"#ff5a3c",lt:"Ginklai",en:"Weapons"},
+ plane:{icon:"✈️",color:"#00e5ff",lt:"Lėktuvai",en:"Planes"},
+ heli:{icon:"🚁",color:"#7c4dff",lt:"Sraigtasparniai",en:"Helicopters"},
+ tech:{icon:"🛥️",color:"#00c853",lt:"Kita technika",en:"Other vehicles"},
+ loot:{icon:"💰",color:"#ffd740",lt:"Pinigai / šarvai",en:"Money / armor"},
+ secret:{icon:"⭐",color:"#e040fb",lt:"Slaptos vietos",en:"Secrets"}
+};
+/* x,y = world coords (1000x1400), based on official Leonida map grid (cols 1-9, rows A-M).
+   conf: "ok" = several guides agree, "un" = unconfirmed / guides disagree. */
+const P=[
+/* ---- RARE CARS ---- */
+{id:"thrax",cat:"car",x:795,y:745,name:"Truffade Thrax (Andrew Node)",area:"Starfish Island, Vice City",conf:"ok",
+ how_lt:"Nemokamas: nuskenuok 10 „No Flusher“ žymių su WAiNK programėle, tada įvesk kodą iš raštelio slėptuvėje (gidai: 8554013). Garažas pietinėje Starfish Island dalyje.",
+ how_en:"Free: scan 10 No Flusher tags with the WAiNK app, then enter the code from the note at the hideout (guides: 8554013). Garage on south Starfish Island.",
+ note_lt:"Greitisiausias auto žaidime, be sekiklio, galima registruoti.",note_en:"Fastest car in the game, no tracker, can be registered."},
+{id:"penumbra",cat:"car",x:770,y:700,name:"Maibatsu '97 Penumbra FF (Paul Walker)",area:"Vespucci Island, Vice City",conf:"ok",
+ how_lt:"Vilos garažas Vespucci Island saloje — įsilaužk pro garažą. Key Cloner nereikia, sekiklio nėra.",
+ how_en:"Villa garage on Vespucci Island — break in through the garage. No Key Cloner needed, no tracker.",
+ note_lt:"Žalias Eclipse iš „Greiti ir įsiutę“. Registruok pas Moses.",note_en:"The green Eclipse from the street-racing films. Register it with Moses."},
+{id:"ruby",cat:"car",x:782,y:685,name:"Progen Emerus „Royal Ruby“",area:"Vespucci Mansion, Vespucci Island",conf:"ok",
+ how_lt:"Narkobono dvaras: eik aplink šoninį įėjimą (prie vartų sargyba), auto mažame įvažiavimo garaže. Rakto nereikia.",
+ how_en:"Drug lord's mansion: go round the side entrance (guards on the gate), car is in the small entrance garage. No key needed.",
+ note_lt:"Pardavimo vertė ~$33 000. Gidai nesutaria dėl sekiklio.",note_en:"Sell value ~$33,000. Guides disagree on the tracker."},
+{id:"purple",cat:"car",x:735,y:640,name:"Progen Emerus „Purple Drank“",area:"Chatfield Storage, Waxman Island",conf:"ok",
+ how_lt:"Atviras konteineris Chatfield Storage kieme. Vartus atidaryk mygtuku prie apsaugos kabinos.",
+ how_en:"Open shipping container in the Chatfield Storage yard. Open the gate with the button by the security cabin.",
+ note_lt:"Parduodama už $32 000+. Vienas gidas sako — sekiklis ir daugiau policijos.",note_en:"Sells for $32,000+. One guide says it has a tracker and extra police."},
+{id:"goldtemp",cat:"car",x:812,y:725,name:"Pegassi Tempesta „Gold Rush“ (auksinis)",area:"Ocean Beach, Vice City",conf:"un",
+ how_lt:"Prie „Cirque de Cuisine“ restorano Shore Dr gatvėje. Reikia Key Cloner (3 skyrius, misija „Clonin' Keys, Makin' Gs“).",
+ how_en:"Outside the Cirque de Cuisine restaurant on Shore Dr. Needs the Key Cloner (Chapter 3, mission “Clonin' Keys, Makin' Gs”).",
+ note_lt:"Nepatvirtinta vieta: kiti gidai rodo Crimson Palms automobilių aikštelę Washington Beach. Pažangus sekiklis.",note_en:"Unconfirmed spot: other guides put it in the Crimson Palms car park, Washington Beach. Advanced tracker."},
+{id:"infernus96",cat:"car",x:705,y:665,name:"'96 Pegassi Infernus",area:"Crosstown policijos aikštelė, 7 aukštas",conf:"ok",
+ how_lt:"Crosstown Police Station daugiaaukštė aikštelė, 7-as lygis, NW 9th St. Beraktis — reikia Key Cloner (3 skyrius).",
+ how_en:"Level 7 of the Crosstown Police Station parking lot, NW 9th St. Keyless — needs the Key Cloner (Chapter 3).",
+ note_lt:"Randy's Wish List taikinys. Pažangus sekiklis.",note_en:"A Randy's Wish List target. Advanced tracker."},
+{id:"zorrusso",cat:"car",x:818,y:760,name:"Granforma Zorrusso",area:"Hathaway Apartments, Ocean Beach",conf:"ok",
+ how_lt:"Aptvertas garažas Hathaway Apartments. Gaunamas per misiją „Clonin' Keys, Makin' Gs“ (3 skyrius) — tada gauni ir Key Cloner.",
+ how_en:"Walled garage at Hathaway Apartments. Taken during the mission “Clonin' Keys, Makin' Gs” (Chapter 3), which also gives you the Key Cloner.",
+ note_lt:"Randy's Wish List pirmasis auto.",note_en:"The first car on Randy's Wish List."},
+{id:"cheetah1010",cat:"car",x:660,y:760,name:"Grotti Cheetah „1010“",area:"Southside Storage, Salton",conf:"ok",
+ how_lt:"Pirmiausia nufotografuok visas 5 „1010“ sienų tapybas Vice City su Camera programėle — tada garažas Southside Storage atsirakina.",
+ how_en:"First photograph all five 1010 murals around Vice City with the Camera app — then the Southside Storage garage unlocks.",
+ note_lt:"Custom dažytas '95 Cheetah.",note_en:"Custom-painted '95 Cheetah."},
+{id:"vamos74",cat:"car",x:430,y:330,name:"Declasse '74 Vamos",area:"Grayson, Lummox County",conf:"ok",
+ how_lt:"Užrakintas garažas Grayson mieste, klaviatūros kodas 2727. Moses užduoties dalis.",
+ how_en:"Locked garage in Grayson, keypad code 2727. Part of a job for Moses.",
+ note_lt:"Kino muscle car, be sekiklio. Susijęs su Bonnie & Clyde slėptuve netoliese.",note_en:"Movie muscle car, no tracker. Linked to the Bonnie & Clyde hideout nearby."},
+{id:"goldrope",cat:"car",x:590,y:470,name:"Pegassi Infernus „Gold Rope“",area:"Šiaurės Ambrosia",conf:"ok",
+ how_lt:"Atviras garažas Ambrosia šiaurėje — tiesiog paimk.",
+ how_en:"Open garage in north Ambrosia — just take it.",
+ note_lt:"Pažangus sekiklis, registracija ~$34 750.",note_en:"Advanced tracker, about $34,750 to register."},
+{id:"gauntlet",cat:"car",x:575,y:505,name:"Bravado Gauntlet „Devil's Rope“",area:"Hog Stars garažas, Ambrosia",conf:"ok",
+ how_lt:"Hog Stars garažų kompleksas Ambrosia — pasiruošk kovai su gauja.",
+ how_en:"Hog Stars garage compound in Ambrosia — expect a gang fight.",
+ note_lt:"Greitisiausias muscle car žaidime.",note_en:"Fastest muscle car in the game."},
+{id:"hustler",cat:"car",x:300,y:730,name:"Vapid Hustler „Red Hot“",area:"Viešbučio aikštelė, Capri",conf:"ok",
+ how_lt:"Viešbučio automobilių aikštelė Capri pietvakariuose. Reikia Slim Jim (perkamas lombarduose).",
+ how_en:"Hotel car park in south-west Capri. Needs a Slim Jim (buy at pawn shops).",
+ note_lt:"1930-ųjų hot rod, registracija ~$6 550.",note_en:"1930s hot rod, about $6,550 to register."},
+{id:"monster",cat:"car",x:520,y:560,name:"Vapid Beer Monster Marshall",area:"Thrillbilly Mud Club",conf:"ok",
+ how_lt:"Stovi ant platformos Thrillbilly Mud Club — nuvažiuok nuo platformos.",
+ how_en:"Sits on a platform at the Thrillbilly Mud Club — drive it off.",
+ note_lt:"Alaus skardinės monster truck. Negalima registruoti.",note_en:"Beer-can monster truck. Cannot be registered."},
+{id:"ridgway-car",cat:"car",x:430,y:855,name:"Hauners Ridgway (1942 šarvuotis)",area:"Slaptas angaras prie Big Pine",conf:"ok",
+ how_lt:"Sąmokslo grandinės pabaiga: trys kodai, požeminis IAA Black Site angaras į vakarus nuo Big Pine. Liuko kodas 085355.",
+ how_en:"End of a conspiracy trail with three codes: underground IAA Black Site hangar west of Big Pine. Hatch code 085355.",
+ note_lt:"Gidai sako — šį tanką gali pasilikti (respawn'ina).",note_en:"Guides say you keep this tank (it respawns)."},
+/* ---- BANKS ---- */
+{id:"lombank-downtown",cat:"bank",x:715,y:705,name:"Lombank Downtown (seifas/vault)",area:"Downtown, Vice City",conf:"ok",
+ how_lt:"Didysis seifas: atsirakina po 4 skyriaus misijos „That's Where The Money Is…“. Sek apsaugos furgoną iki banko ir plėšk, kol seifas atviras. Automatiškai 4 žvaigždės.",
+ how_en:"Big vault: unlocks after the Chapter 4 mission “That's Where The Money Is…”. Tail a security van to the bank and rob the vault while it is open. Automatic 4 stars.",
+ note_lt:"$135 000–$205 000 — vienas pelningiausių bankų.",note_en:"$135,000–$205,000 — one of the best-paying banks."},
+{id:"lombank-ocean",cat:"bank",x:815,y:735,name:"Lombank Ocean Beach (vault)",area:"Ocean Beach, Vice City",conf:"ok",
+ how_lt:"Didysis seifas po 4 skyriaus „That's Where The Money Is…“. Sek apsaugos furgoną. 4 žvaigždės.",
+ how_en:"Big vault after Chapter 4 “That's Where The Money Is…”. Tail a security van. 4 stars.",
+ note_lt:"$135 000–$205 000. Ocean Beach turi 7 iš 22 bankų.",note_en:"$135,000–$205,000. Ocean Beach holds 7 of the 22 banks."},
+{id:"fleeca-vcia",cat:"bank",x:610,y:795,name:"Fleeca VCIA (vault)",area:"Vice City International Airport",conf:"ok",
+ how_lt:"Didysis seifas oro uoste, po 4 skyriaus „That's Where The Money Is…“. Sek apsaugos furgoną.",
+ how_en:"Big vault at the airport, after Chapter 4 “That's Where The Money Is…”. Tail a security van.",
+ note_lt:"$100 000–$150 000.",note_en:"$100,000–$150,000."},
+{id:"fleeca-tequesta",cat:"bank",x:640,y:720,name:"Fleeca Tequesta (vault)",area:"Tequesta, Vice City",conf:"ok",
+ how_lt:"Didysis seifas po 4 skyriaus „That's Where The Money Is…“. Šalia — Sinfrontera National Bank iš finalinio apiplėšimo.",
+ how_en:"Big vault after Chapter 4 “That's Where The Money Is…”. Near the Sinfrontera National Bank from the finale heist.",
+ note_lt:"$65 000–$110 000.",note_en:"$65,000–$110,000."},
+{id:"lombank-bayside",cat:"bank",x:690,y:730,name:"Lombank Bayside (mažas)",area:"Bayside, Vice City",conf:"ok",
+ how_lt:"Maži bankai atsirakina po 3 skyriaus misijos „Credit Check“ (gauni Dye Pack Jammer). Ištuštink ir kasą, ir seifą.",
+ how_en:"Small banks unlock after the Chapter 3 mission “Credit Check” (gives the Dye Pack Jammer). Empty both the cash drawer and the safe.",
+ note_lt:"$15 000–$45 000 — geriausias mažas bankas.",note_en:"$15,000–$45,000 — best small bank."},
+{id:"fleeca-keylento",cat:"bank",x:605,y:1095,name:"Fleeca Key Lento (mažas)",area:"Key Lento, Leonida Keys",conf:"ok",
+ how_lt:"Po 3 skyriaus „Credit Check“. Seifo kodą parodo ekrane, kai darbuotoją laikai taikinyje.",
+ how_en:"After Chapter 3 “Credit Check”. The safe code shows on screen while you hold a staff member at gunpoint.",
+ note_lt:"$5 000–$20 000. Artimiausias Jason namams.",note_en:"$5,000–$20,000. Closest to Jason's house."},
+{id:"druthers",cat:"bank",x:700,y:610,name:"Druthers State Bank (mažas)",area:"Belville, Leonard County",conf:"ok",
+ how_lt:"Po 3 skyriaus „Credit Check“. Belville: geltonas rytų–vakarų kelias tarp ligoninės ir bibliotekos.",
+ how_en:"After Chapter 3 “Credit Check”. In Belville, on the yellow east–west road between the hospital and the library.",
+ note_lt:"$15 000–$45 000.",note_en:"$15,000–$45,000."},
+{id:"shorefront-ambrosia",cat:"bank",x:600,y:490,name:"Shorefront Ambrosia (mažas)",area:"Ambrosia",conf:"ok",
+ how_lt:"Po 3 skyriaus „Credit Check“. Kasa + seifas.",
+ how_en:"After Chapter 3 “Credit Check”. Cash drawer + safe.",
+ note_lt:"$5 000–$15 000.",note_en:"$5,000–$15,000."},
+{id:"fleeca-washington",cat:"bank",x:805,y:780,name:"Fleeca Washington Beach (mažas)",area:"Washington Beach, Vice Beach",conf:"ok",
+ how_lt:"Po 3 skyriaus „Credit Check“. Aukšta apsauga.",
+ how_en:"After Chapter 3 “Credit Check”. High security.",
+ note_lt:"$10 000–$30 000.",note_en:"$10,000–$30,000."},
+{id:"gibson",cat:"bank",x:470,y:1010,name:"Gibson Brothers Bank (mažas)",area:"Mariana County",conf:"un",
+ how_lt:"Po 3 skyriaus „Credit Check“. Tiksli vieta gidų nesutarta — žymė apytikslė Mariana County srityje.",
+ how_en:"After Chapter 3 “Credit Check”. Exact spot disputed between guides — pin is approximate in Mariana County.",
+ note_lt:"$10 000–$30 000, aukšta apsauga. Nepatvirtinta tiksli vieta.",note_en:"$10,000–$30,000, high security. Exact location unconfirmed."},
+/* ---- WEAPONS ---- */
+{id:"sm69",cat:"gun",x:615,y:1115,name:"SM-69 snaiperis + parašiutas",area:"Badger R&D bokštas, Key Lento",conf:"ok",
+ how_lt:"Užlipk į Badger radio bokšto balkoną prie Jason namų (virš Nifty Threads). 1 skyrius, nemokamai.",
+ how_en:"Climb to the balcony of the Badger radio tower near Jason's house (above Nifty Threads). Chapter 1, free.",
+ note_lt:"Geriausias ankstyvas snaiperis.",note_en:"Best early sniper rifle."},
+{id:"hat",cat:"gun",x:655,y:680,name:"Hauners H-AT raketinis + Conspiracist Type 9",area:"Bunkeris po RV, Balsero",conf:"ok",
+ how_lt:"Slaptas bunkeris po antenomis apkrautu RV priešais Griffin Shooting Range. Nusileisk pro liuką RV viduje. Geriausia po „Building a Life“ (1 skyrius).",
+ how_en:"Secret bunker under the antenna-covered RV across from Griffin Shooting Range. Drop through the hatch inside the RV. Best after “Building a Life” (Chapter 1).",
+ note_lt:"Raketinės negalima pirkti — 8 raketos gali būti visos. Prarandama mirus.",note_en:"Rockets can't be bought — the 8 rockets may be all you get. Lost on death."},
+{id:"m306",cat:"gun",x:645,y:695,name:"Black Eagle Import M306 + Kalinga .50",area:"Black Eagle sandėlis, Balsero",conf:"ok",
+ how_lt:"M306 už dėžių sandėlyje (Lucia), Kalinga .50 biuro seife (kodas biuro kompiuteryje). Išsisaugok prieš — jei darbuotojas iškvies policiją, ginklas nepasiekiamas.",
+ how_en:"M306 behind crates in the warehouse (Lucia), Kalinga .50 in the office safe (code on the office computer). Save first — if an employee calls police, the gun is out of reach.",
+ note_lt:"Vienas geriausių nemokamų ginklų.",note_en:"One of the best free guns."},
+{id:"w22",cat:"gun",x:520,y:1030,name:"Kingfishers W-22",area:"Fishing Shacks, Wetman Bay",conf:"ok",
+ how_lt:"Žvejų trobelės Wetman Bay, saugomas pastatas prie vandens. 1 skyrius.",
+ how_en:"Fishing shacks at Wetman Bay, guarded building by the water. Chapter 1.",
+ note_lt:"Vardinis ginklas — lieka po mirties, keičiamas ginklų spintelėje.",note_en:"Named weapon — kept on death, swapped at a weapon locker."},
+{id:"crabshack",cat:"gun",x:400,y:950,name:"Crabshack VF5 SMG",area:"Crab Research Outpost, Pelican Valley",conf:"ok",
+ how_lt:"Įjunk automatą, kompiuterio slaptažodis CLEAVES, seifas 0072, valčių namelio durys 0212. ~$1 070 + $10 000 žymėtų pinigų.",
+ how_en:"Switch on the breaker, computer password CLEAVES, safe 0072, boathouse door 0212. ~$1,070 + $10,000 marked bills.",
+ note_lt:"Stipriausias 1 skyriaus ginklas pagal gidus.",note_en:"Strongest Chapter 1 gun according to guides."},
+{id:"akulus",cat:"gun",x:455,y:920,name:"Swamp Bait Akulus + Cruel Huntsman's SM-69",area:"Apleista medžiotojų trobelė, Pelican Valley",conf:"ok",
+ how_lt:"Akulus trobelės viduje, SM-69 ant lentų tako prie jos.",
+ how_en:"Akulus inside the ruined cabin, SM-69 on the boardwalk outside it.",
+ note_lt:"Abu vardiniai ginklai vienoje vietoje.",note_en:"Two named weapons in one spot."},
+{id:"nipper",cat:"gun",x:560,y:1180,name:"Assassin Nipper .38",area:"Permit Keys (pietryčių sala)",conf:"ok",
+ how_lt:"Liukas sudužusiame šnipų laive pietiniame Permit Keys salos gale. Atplauk valtimi nuo Key Lento.",
+ how_en:"Hatch on a wrecked spy boat at the south tip of the south-east Permit Keys island. Boat over from Key Lento.",
+ note_lt:"1 skyrius, nemokamai.",note_en:"Chapter 1, free."},
+{id:"gorse",cat:"gun",x:545,y:1145,name:"Smuggler Gorse 425 (shotgun)",area:"Permit Keys (šiaurinė sala)",conf:"ok",
+ how_lt:"Prie kontrabandininkų valties šiauriausioje Permit Keys salelėje.",
+ how_en:"Beside a smugglers' boat on the northernmost Permit Keys islet.",
+ note_lt:"1 skyrius, nemokamai.",note_en:"Chapter 1, free."},
+{id:"goldk59",cat:"gun",x:385,y:985,name:"La Polilla Negra KZ-59 (auksinis)",area:"Palmer Fishing Warehouse, Bobcat Key",conf:"ok",
+ how_lt:"Seifas viršutiniame aukšte, kodas 1886 (kodas kompiuteryje apačioje). Taip pat FF-SR snaiperis ir GLR40.",
+ how_en:"Safe in the upstairs lounge, code 1886 (code on the downstairs computer). Also an FF-SR sniper and GLR40.",
+ note_lt:"~$3 000 seife + auksinis KZ-59.",note_en:"~$3,000 in the safe + the golden KZ-59."},
+{id:"laird",cat:"gun",x:575,y:945,name:"Kingfishers Laird 350 (snaiperis)",area:"Manatee Motel, į pietus nuo Hamlet",conf:"un",
+ how_lt:"Manatee Motel į pietus nuo Hamlet. Kitas gidas rodo atliekų aikštelę prie Cottonmouth Lake — vieta ginčijama.",
+ how_en:"Manatee Motel south of Hamlet. Another guide says a disposal facility by Cottonmouth Lake — spot is disputed.",
+ note_lt:"Legendinis snaiperis. Nepatvirtinta tiksli vieta.",note_en:"Legendary sniper. Exact location unconfirmed."},
+{id:"cockroach",cat:"gun",x:635,y:745,name:"Cockroach Xtreme 556 + GLR40",area:"Sunrise Motel garažas, Tequesta",conf:"ok",
+ how_lt:"Garažo gale Sunrise Motel, Tequesta. Abu vardiniai.",
+ how_en:"Back of the garage at Sunrise Motel, Tequesta. Both named weapons.",
+ note_lt:"GLR40 — granatsvaidis.",note_en:"The GLR40 is a grenade launcher."},
+{id:"ff50",cat:"gun",x:480,y:270,name:"Island Poacher FF-50 (sunkus snaiperis)",area:"Apleista kasykla, Mount Kalaga",conf:"un",
+ how_lt:"„Missing tourists“ paslapties kasykla prie Mount Kalaga National Park. Taip pat Mahi Nipper .38.",
+ how_en:"Abandoned mine from the missing tourists mystery near Mount Kalaga National Park. Also a Mahi Nipper .38.",
+ note_lt:"Nepatvirtinta tiksli vieta.",note_en:"Exact location unconfirmed."},
+/* ---- PLANES ---- */
+{id:"lazer",cat:"plane",x:295,y:1195,name:"Hauners P-996 Lazer (naikintuvas)",area:"Mile Zero Air Station, Goose Key",conf:"ok",
+ how_lt:"Vienintelis naikintuvas žaidime. Karinė bazė pietvakariniame kampe: peršok tvorą su tramplinu prie pietryčių įėjimo arba laužk vartus. 4–5 žvaigždės, kareiviai ir tankai šaudo.",
+ how_en:"The only fighter jet in the game. Military base in the far south-west: ramp the fence by the south-east entrance or ram the gate. 4–5 stars, soldiers and tanks shoot back.",
+ note_lt:"Kulksvaidis + raketos. Negalima registruoti/pasilikti.",note_en:"Machine gun + missiles. Cannot be registered or kept."},
+{id:"duster",cat:"plane",x:590,y:1065,name:"Bottcher Duster + Lapwing Mammatus",area:"Southpoint Airfield, Key Lento",conf:"ok",
+ how_lt:"Mažas aerodromas ~1,4 km į šiaurę nuo Jason namų. Mammatus ~150 m į šiaurę nuo tako. Be žvaigždučių.",
+ how_en:"Small airstrip about 1.4 km north of Jason's house. The Mammatus stands ~150 m north of the strip. No wanted level.",
+ note_lt:"Duster — 1930-ųjų biplanas, daug kuro.",note_en:"The Duster is a 1930s biplane with lots of fuel."},
+{id:"dodo",cat:"plane",x:330,y:1175,name:"Mammoth Dodo (hidroplanai)",area:"Sherwin Boatworks, Southwind",conf:"ok",
+ how_lt:"Sherwin Boatworks aikštelė Southwind: Dodo angare ir prie prieplaukos. Be žvaigždučių, 1 skyrius.",
+ how_en:"Sherwin Boatworks lot in Southwind: Dodos in the hangar and moored off the dock. No wanted level, Chapter 1.",
+ note_lt:"Leidžiasi ant vandens ir žemės.",note_en:"Lands on water and land."},
+{id:"blazing",cat:"plane",x:375,y:960,name:"Lapwing Blazing Mallard + Stolen Valor 300-H",area:"Henry J Edwards Airport, Bobcat Key",conf:"ok",
+ how_lt:"Blazing Mallard (liepsnų lipdukai) angare, Stolen Valor 300-H ~100 m į šiaurės vakarus nuo oro uosto.",
+ how_en:"Blazing Mallard (flame decals) in the hangar, Stolen Valor 300-H about 100 m north-west of the airport.",
+ note_lt:"Du vienetiniai lėktuvai vienoje vietoje.",note_en:"Two one-off planes in one place."},
+{id:"jumbo",cat:"plane",x:600,y:815,name:"Bottcher 020 (jumbo) + Shamal + Nimbus",area:"Vice City International Airport (VCIA)",conf:"ok",
+ how_lt:"Dideli keleiviniai lėktuvai VCIA. Prie vartų 3 žvaigždės, dalis užrakinti, reaktyviniai su sekikliais — atskrenda naikintuvai.",
+ how_en:"Large passenger planes at VCIA. Three stars at the gate, some locked, jets carry trackers that send fighters after you.",
+ note_lt:"Taip pat Love Fist Shamal ir Booty Bang Nimbus angaruose.",note_en:"Also the Love Fist Shamal and Booty Bang Nimbus in hangars."},
+{id:"wildhog-plane",cat:"plane",x:265,y:540,name:"Maži lėktuvai + Silver Bullet Mallard",area:"Wild Hog Airfield, Port Gellhorn",conf:"ok",
+ how_lt:"Aerodromas kyšulyje į pietvakarius nuo Port Gellhorn (radaro kupolas). Maži dviviečiai lauke, Silver Bullet Mallard angare. Laisvai paimami.",
+ how_en:"Airfield on the headland south-west of Port Gellhorn (radar dome). Small two-seaters parked outside, Silver Bullet Mallard in a hangar. Free to take.",
+ note_lt:"Lengva pasiekti nuo 2 skyriaus. Kuras baigiasi, pasilikti negalima.",note_en:"Easy to reach from Chapter 2. Runs out of fuel, cannot be kept."},
+{id:"kyle-mallard",cat:"plane",x:470,y:520,name:"Kyle's Mallard (pasiliekamas)",area:"McKittrick Farm, Frogswater",conf:"ok",
+ how_lt:"Užbaik Kyle McKittrick šalutinių misijų grandinę jo fermoje East Kelly County — Mallard lieka pažymėtas žemėlapyje.",
+ how_en:"Finish Kyle McKittrick's side questline at his farm in East Kelly County — the Mallard stays marked on your map.",
+ note_lt:"Vienintelis lėktuvas, kurį gali turėti nuolat.",note_en:"The only plane you can actually keep."},
+/* ---- HELICOPTERS ---- */
+{id:"maverick",cat:"heli",x:345,y:1160,name:"Buckingham Maverick (nemokamas)",area:"Sherwin Boatworks prieplauka, Southwind",conf:"ok",
+ how_lt:"Ant prieplaukos sraigtasparnių aikštelės Southwind, ~2,5 mylios nuo Jason namų. Atrakintas, be sargybos, be žvaigždučių. 1 skyrius.",
+ how_en:"On the dock helipad in Southwind, ~2.5 miles from Jason's house. Unlocked, no guards, no wanted level. Chapter 1.",
+ note_lt:"Lengviausias sraigtasparnis žaidimo pradžioje.",note_en:"Easiest helicopter at the start of the game."},
+{id:"buzzard",cat:"heli",x:310,y:1215,name:"Bottcher Buzzard (ginkluotas)",area:"Mile Zero Air Station, Goose Key",conf:"ok",
+ how_lt:"Karinėje bazėje ant aikštelės. Didelė rizika: žvaigždės ir kareiviai. Sraigtasparniams bazėje reikia Key Cloner.",
+ how_en:"On the apron inside the military base. High risk: wanted level and soldiers. Base helicopters need the Key Cloner.",
+ note_lt:"Ginkluotas lengvas sraigtasparnis.",note_en:"Armed light helicopter."},
+{id:"valkyrie",cat:"heli",x:280,y:1230,name:"Buckingham Valkyrie + Cargobob",area:"Mile Zero Air Station, Goose Key",conf:"ok",
+ how_lt:"Valkyrie prie pagrindinio įėjimo, Cargobob ant aikštelės. Ta pati karinė rizika kaip naikintuvo.",
+ how_en:"Valkyrie at the main entrance, Cargobob on the apron. Same military risk as the jet.",
+ note_lt:"Cargobob — sunkus krovininis sraigtasparnis.",note_en:"The Cargobob is a heavy-lift helicopter."},
+{id:"volatus",cat:"heli",x:725,y:690,name:"Buckingham Dragonfly Volatus",area:"Leonida Point stogas, Downtown",conf:"ok",
+ how_lt:"Ant Leonida Point pastato stogo sraigtasparnių aikštelės Downtown. Laisvai paimamas, be žvaigždučių.",
+ how_en:"Rooftop helipad of the Leonida Point building in Downtown. Free to take, no wanted level reported.",
+ note_lt:"Sraigtasparnių registruoti/pasilikti negalima.",note_en:"Helicopters cannot be registered or kept."},
+{id:"supervolito",cat:"heli",x:630,y:905,name:"Buckingham SuperVolito",area:"Heliportas į rytus nuo Hamlet",conf:"ok",
+ how_lt:"Privati aikštelė ~350 m į pietryčius nuo Binco parduotuvės Hamlet. Sargyba prie vartų — lipk per šoninę tvorą, išskridimas jų nealarmuoja.",
+ how_en:"Private helipad ~350 m south-east of the Binco store in Hamlet. Guards at the gate — climb the side fence; flying off doesn't alert them.",
+ note_lt:"Be žvaigždučių, jei eini per tvorą.",note_en:"No wanted level if you use the fence."},
+{id:"buzzard-wildhog",cat:"heli",x:285,y:525,name:"Bottcher Buzzard (Wild Hog)",area:"Wild Hog Point, Port Gellhorn",conf:"ok",
+ how_lt:"Ant aikštelės ~250 m į rytus nuo Wild Hog kyšulio. Be karinės bazės rizikos.",
+ how_en:"On the helipad about 250 m east of Wild Hog Point. Without the military base risk.",
+ note_lt:"Saugesnis Buzzard nei Mile Zero.",note_en:"A safer Buzzard than Mile Zero."},
+{id:"swift",cat:"heli",x:745,y:790,name:"Buckingham Swift",area:"Lazaretto kruizinis laivas, Port Vice City",conf:"un",
+ how_lt:"Ant Lazaretto kruizinio laivo sraigtasparnių aikštelės Port Vice City (vienas gidas).",
+ how_en:"Helipad of the Lazaretto cruise ship in Port Vice City (one guide).",
+ note_lt:"Nepatvirtinta — vienas šaltinis.",note_en:"Unconfirmed — single source."},
+/* ---- OTHER VEHICLES ---- */
+{id:"rhino",cat:"tech",x:300,y:1245,name:"Hauners Rhino (tankas)",area:"Mile Zero Air Station pietūs, Goose Key",conf:"ok",
+ how_lt:"Tankų eilė bazės pietuose prie didelių angarų, atrakinti. Įvažiuok per trampliną prie pietryčių įėjimo arba laužk vartus. 3 žvaigždės.",
+ how_en:"Row of tanks in the south of the base near the big hangars, unlocked. Ramp in by the south-east entrance or ram the gate. 3 stars.",
+ note_lt:"Duoda „Challenging Tank“ trofėjų. Negalima registruoti.",note_en:"Gives the Challenging Tank trophy. Cannot be registered."},
+{id:"squalo",cat:"tech",x:790,y:800,name:"Shitzu Squalo (greitaeigis kateris)",area:"Kanalas į pietus nuo Washington Beach",conf:"ok",
+ how_lt:"Ultimate Edition bonusas nuo 4 skyriaus: kanale prie Y Hotel, su ginklų ir sprogmenų dėže.",
+ how_en:"Ultimate Edition bonus from Chapter 4: in a canal near the Y Hotel, with a weapons and explosives crate.",
+ note_lt:"Tik Ultimate Edition savininkams.",note_en:"Ultimate Edition owners only."},
+{id:"predator",cat:"tech",x:825,y:765,name:"Lure Predator L35P (greičiausias kateris)",area:"Trinity Apartments, Washington Island",conf:"ok",
+ how_lt:"Prie Trinity Apartments Washington Island (Vice Beach).",
+ how_en:"At Trinity Apartments, Washington Island (Vice Beach).",
+ note_lt:"Greičiausias kateris pagal gidus. Kitas Predator — Grassrivers pelkėse į pietus nuo Watson Bay (Key Cloner, šarvai + pistoletas liuke).",note_en:"Fastest boat per guides. Another Predator sits in Grassrivers south of Watson Bay (Key Cloner, armor + pistol in the hatch)."},
+{id:"airboat",cat:"tech",x:350,y:860,name:"Airgator Will O' The Wisp (airboat)",area:"Buckskin Swamp prieplauka",conf:"ok",
+ how_lt:"Prieplaukoje Buckskin Swamp, susijęs su moterimi, treniruojančia aligatorius.",
+ how_en:"At a dock in Buckskin Swamp, linked to a woman training alligators.",
+ note_lt:"Pelkių airboat su sraigtu.",note_en:"Swamp airboat with a fan propeller."},
+{id:"carbonrs",cat:"tech",x:685,y:595,name:"Nagasaki Hung Carbon RS (superbike)",area:"Belville, Leonard County",conf:"ok",
+ how_lt:"Kabo ant grandinių medyje prie baikerių baro Belville (kelio išsišakojimas). Nukabink / nušok.",
+ how_en:"Hanging from chains in a tree near a biker bar in Belville (road fork). Get it down and ride.",
+ note_lt:"Vienetinis superbike.",note_en:"One-off superbike."},
+{id:"avarius",cat:"tech",x:615,y:520,name:"LCC Avarus Monarch (chopper)",area:"Final Chapter slėptuvė, Ambrosia rytai",conf:"ok",
+ how_lt:"Galinis sandėliukas Final Chapter baikerių slėptuvėje Ambrosia rytinėje pusėje.",
+ how_en:"Back shed at the Final Chapter biker hideout on the east side of Ambrosia.",
+ note_lt:"Custom chopper.",note_en:"Custom chopper."},
+{id:"enduro",cat:"tech",x:620,y:1125,name:"Dinka Enduro (kariška spalva)",area:"Po Jason namu, Key Lento",conf:"ok",
+ how_lt:"Ultimate Edition: po Jason namu prie įėjimo, 1 skyrius. Gidai sako — galima praleisti (missable).",
+ how_en:"Ultimate Edition: under Jason's house at the entrance, Chapter 1. Guides list it as missable.",
+ note_lt:"Tik Ultimate Edition.",note_en:"Ultimate Edition only."},
+{id:"jetski",cat:"tech",x:595,y:1130,name:"Vandens motociklas + Crest Kayak",area:"Jason namai, Key Lento",conf:"ok",
+ how_lt:"Jet ski Jason kieme (1 skyrius), kayak už namo (Ultimate). Valtys neregistruojamos, bet galima švartuoti prie Jason prieplaukos.",
+ how_en:"Jet ski in Jason's driveway (Chapter 1), kayak behind the house (Ultimate). Boats can't be registered but can dock at Jason's pier.",
+ note_lt:"Pradinis vandens transportas.",note_en:"Your starting water transport."},
+{id:"marshall-barn",cat:"tech",x:460,y:300,name:"Vapid Venomous Marshall (monster truck)",area:"Tvartas, Mount Kalaga National Park",conf:"ok",
+ how_lt:"Tvarto viduje Mount Kalaga National Park teritorijoje.",
+ how_en:"Inside a barn in Mount Kalaga National Park.",
+ note_lt:"Vienetinis monster truck.",note_en:"One-off monster truck."},
+/* ---- MONEY / ARMOR ---- */
+{id:"gun-nut-house",cat:"loot",x:630,y:1140,name:"„Gun Nut“ namas: šarvai + seifas",area:"Pietryčių Key Lento",conf:"ok",
+ how_lt:"Įsilaužk pro priekines duris (savininkas ginkluotas): Gun Nut SMS-01 ant virtuvės stalviršio, nemokami šarvai, shotgun, LMG ir seifo pinigai.",
+ how_en:"Force the front door (owner is armed): Gun Nut SMS-01 on the kitchen counter, free body armor, shotgun, LMG and safe cash.",
+ note_lt:"Geriausia ankstyva šarvų vieta.",note_en:"Best early armor spot."},
+{id:"impound",cat:"loot",x:590,y:890,name:"Hamlet policijos aikštelė: šarvai + šautuvas",area:"Hamlet Police Impound, Penny Bun St",conf:"ok",
+ how_lt:"Slim Jim ($50 lombardas) tyliai atidaro policijos automobilių bagažines: assault rifle, shotgun, šarvai. Pirmas taikinys — cruiser už Hamlet policijos nuovados.",
+ how_en:"A Slim Jim ($50 at pawn shops) silently opens police cruiser trunks: assault rifle, shotgun, body armor. First target: the cruiser in the impound lot behind Hamlet police station.",
+ note_lt:"Veikia ir kitose policijos aikštelėse.",note_en:"Works at other police lots too."},
+{id:"brooks",cat:"loot",x:290,y:475,name:"Brooks Boatworks seifas (kodas 6823)",area:"Šiaurės Port Gellhorn prieplaukos",conf:"ok",
+ how_lt:"Biuras kairėje nuo pagrindinio pastato, kodas 6823: pinigai, Clunker 556 šautuvas ir Smuggler Caracara. 2 skyrius. Sienos žemėlapis viršuje — visi Kolt & Associates kodai.",
+ how_en:"Office left of the main building, code 6823: cash, the Clunker 556 rifle and the Smuggler Caracara. Chapter 2. The wall map upstairs holds all Kolt & Associates codes.",
+ note_lt:"Pradėk Port Gellhorn seifus nuo čia.",note_en:"Start the Port Gellhorn safes here."},
+{id:"kingpin",cat:"loot",x:315,y:510,name:"Kingpin Bowling seifas (kodas 0300)",area:"Pietų Port Gellhorn, US-9",conf:"ok",
+ how_lt:"Galinis biuras, kodas 0300: ~$3 000–$5 000, Gutterball Moreland 850 ant biliardo stalo. 2 skyrius.",
+ how_en:"Back office, code 0300: about $3,000–$5,000, Gutterball Moreland 850 on the pool table. Chapter 2.",
+ note_lt:"Nelegalios operacijos (auksinė ikona) — vardinis ginklas + laikrodis.",note_en:"Illegal Operation (gold icon) — named weapon + watch."},
+{id:"janzak",cat:"loot",x:675,y:655,name:"Janjak's Garage seifas (kodas 4444)",area:"La Perle, Vice City",conf:"ok",
+ how_lt:"Kodas ant šaldytuvo raštelio: 4444. Viduje pinigai, San4San KZ-59 ir Pink Gin Tulip auto.",
+ how_en:"Code on the fridge note: 4444. Inside: cash, the San4San KZ-59 and the Pink Gin Tulip car.",
+ note_lt:"San4San gaujos vieta — pasiruošk kovai.",note_en:"San4San gang site — expect a fight."},
+{id:"casaguardia",cat:"loot",x:720,y:640,name:"Casa Guardia seifas (kodas 1965)",area:"Šiaurės rytų Little Cuba",conf:"ok",
+ how_lt:"Užuomina Saber Shipping Facility biure, kodas 1965: pinigai, Guardia Brothers FRA šautuvas, Crowex laikrodis. 3 skyrius.",
+ how_en:"Clue in the Saber Shipping Facility office, code 1965: cash, the Guardia Brothers FRA rifle, a Crowex watch. Chapter 3.",
+ note_lt:"Guardia Brothers namas prie vandens.",note_en:"Guardia Brothers house backing onto the water."},
+{id:"tallaloko",cat:"loot",x:640,y:180,name:"Lake Tallaloko lobis ~$40 000",area:"Prie Lake Tallaloko, žemėlapio šiaurė",conf:"un",
+ how_lt:"Slapta grobio vieta prie Lake Tallaloko: ~$40 000, legendinis Tec-9, šarvai, GLR-40 granatsvaidis, sunkvežimis ir RV su pinigais.",
+ how_en:"Hidden loot spot beside Lake Tallaloko: about $40,000, a legendary Tec-9, body armor, a GLR-40 grenade launcher, plus a truck and RV with cash.",
+ note_lt:"Nepatvirtinta — naujas žaidėjų pranešimas (gruodžio 2 d.).",note_en:"Unconfirmed — recent player report (2 December)."},
+/* ---- SECRETS ---- */
+{id:"bonnie",cat:"secret",x:470,y:240,name:"Bonnie & Clyde slėptuvė",area:"Į šiaurę nuo Moreau, Lummox County",conf:"ok",
+ how_lt:"Pašiūrė į vakarus nuo Outlaw's Cabin: Martha's '74 Vamos pabėgimo auto ir Lyle legendinis .38 revolveris bagažinėje.",
+ how_en:"Shack just west of the Outlaw's Cabin: Martha's '74 Vamos getaway car and Lyle's legendary .38 revolver in its trunk.",
+ note_lt:"5 šaltiniai, pranešta gruodžio 10 d.",note_en:"5 sources, first reported 10 December."},
+{id:"skunkape",cat:"secret",x:565,y:875,name:"Skunk Ape medžioklė (Kirk)",area:"Skeeter's bar, Hamlet",conf:"ok",
+ how_lt:"Perskaityk „Have you seen the Skunk Ape?“ skrajutę Skeeter's bare Hamlet, paskambink Kirk 461-555-0139. 1 misija naktį — $1 000, grandinė baigiasi Mister Mangrove Laird 350.",
+ how_en:"Read a “Have you seen the Skunk Ape?” flyer at Skeeter's bar in Hamlet, call Kirk on 461-555-0139. Mission 1 at night — $1,000, chain ends with the Mister Mangrove Laird 350.",
+ note_lt:"Pradėk anksti — ilga grandinė.",note_en:"Start early — it's a long chain."},
+{id:"parrot",cat:"secret",x:600,y:1075,name:"Kalbanti papūga (pinigai)",area:"Three Sheets Liquor, Key Lento",conf:"un",
+ how_lt:"Exotic Animals Front / Three Sheets Liquor (į šiaurę nuo Pay 'n' Spray): paklausk papūgos apie pinigus du kartus, atidaryk ventiliaciją prie geltono generatoriaus (~$1 300).",
+ how_en:"Exotic Animals Front / Three Sheets Liquor (north of the Pay 'n' Spray): ask the parrot about the cash twice, open the vent by the yellow generator (~$1,300).",
+ note_lt:"Gidai ginčijasi dėl tikslios vietos.",note_en:"Guides dispute the exact spot."},
+{id:"flamingos",cat:"secret",x:500,y:700,name:"Kokaino flamingai (hidden packages)",area:"Visoje Leonida",conf:"un",
+ how_lt:"GTA VI „paslėptų paketų“ atitikmuo — flamingai išsibarstę visoje Leonida. Žymė žemėlapio centre, nes vietų daug.",
+ how_en:"GTA VI's hidden packages equivalent — flamingos scattered all over Leonida. Pin is map-centre because there are many spots.",
+ note_lt:"Nepatvirtintas tikslus skaičius/vietos.",note_en:"Exact count/locations unconfirmed."},
+{id:"murals",cat:"secret",x:700,y:680,name:"1010 sienų tapybos (5)",area:"Vice City",conf:"ok",
+ how_lt:"Nufotografuok 5 „1010“ murals Vice City su Camera programėle — atsirakina custom Cheetah Southside Storage, Salton.",
+ how_en:"Photograph the five 1010 murals around Vice City with the Camera app — unlocks the custom Cheetah at Southside Storage, Salton.",
+ note_lt:"Žr. Cheetah „1010“ žymę Salton.",note_en:"See the Cheetah “1010” pin in Salton."},
+{id:"watch-catalan",cat:"secret",x:760,y:830,name:"Novak Laurent deimantinis laikrodis",area:"Dvaras Catalan Key gale",conf:"un",
+ how_lt:"Nemokamas deimantinis laikrodis ant mėlynos sofos dvare Catalan Key salos gale.",
+ how_en:"Free diamond watch on the blue couch in a mansion at the tip of Catalan Key.",
+ note_lt:"Nepatvirtinta — žaidėjų pranešimas.",note_en:"Unconfirmed — player report."},
+{id:"fake-warning",cat:"secret",x:520,y:400,name:"⚠️ Netikri „$21,6 mln. lobiai“",area:"Interneto gandai",conf:"un",
+ how_lt:"Viralinis sąrašas apie Mount Kalaga bunkerio auksą ir deimantų jachtą prie Ocean Beach yra netikras — tokių vietų žaidime nėra.",
+ how_en:"The viral list about gold in a Mount Kalaga bunker and a diamond yacht off Ocean Beach is fake — those places do not exist in the game.",
+ note_lt:"Nešvaistyk laiko ieškodamas.",note_en:"Don't waste time searching for them."}
+];
+const T={
+ lt:{sub:"Interaktyvus žemėlapis · vietos iš gidų, žymės apytikslės",search:"Ieškoti vietos, auto, banko…",hint:"Pirštais: zoom + vilkimas · bakstelėk žymeklį",
+  found:"Surasta",of:"iš",how:"Kaip gauti",note:"Pastabos",ok:"✓ Patvirtinta gidų",un:"⚠️ Nepatvirtinta",
+  mark:"✓ Pažymėti kaip surastą",unmark:"↩ Atžymėti (dar nesurasta)",all:"Visi",
+  foot:"Fan-made žemėlapis pagal oficialų Leonida žemėlapį (Rockstar, 2026-11-19). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net ir kt. Ne Rockstar produktas."},
+ en:{sub:"Interactive map · spots from guides, pins approximate",search:"Search a place, car, bank…",hint:"Pinch to zoom · drag · tap a marker",
+  found:"Found",of:"of",how:"How to get it",note:"Notes",ok:"✓ Confirmed by guides",un:"⚠️ Unconfirmed",
+  mark:"✓ Mark as found",unmark:"↩ Unmark (not found yet)",all:"All",
+  foot:"Fan-made map based on the official Leonida map (Rockstar, 19 Nov 2026). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net etc. Not a Rockstar product."}
+};
+let lang=localStorage.getItem("gta6lang")||"lt";
+let found=new Set(JSON.parse(localStorage.getItem("gta6found")||"[]"));
+let activeCats=new Set(Object.keys(CATS));
+let selected=null;
+const cv=document.getElementById("map"),ctx=cv.getContext("2d");
+const wrap=document.getElementById("mapwrap");
+let W=0,H=0,DPR=1;
+let view={x:500,y:700,s:0.5}; // center world + scale px per world unit
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+"px";cv.style.height=H+"px";draw();}
+function fitView(){view={x:520,y:690,s:Math.min(W/1020,H/1420)};draw();}
+const w2s=(x,y)=>[(x-view.x)*view.s+W/2,(y-view.y)*view.s+H/2];
+const s2w=(x,y)=>[(x-W/2)/view.s+view.x,(y-H/2)/view.s+view.y];
+/* ---- map drawing (stylized Leonida, after official map shape) ---- */
+const LAND=[[300,150],[420,105],[580,95],[700,130],[770,210],[795,330],[775,470],[755,590],[745,680],[725,780],[690,865],[620,920],[545,955],[480,1005],[430,1040],[375,1010],[345,930],[330,840],[305,760],[292,650],[278,540],[272,440],[285,320],[292,220]];
+const BEACH=[[800,600],[828,640],[832,720],[820,800],[800,845],[788,790],[792,700],[790,635]]; // Vice Beach barrier island
+const KEYS=[[[600,965],[622,1010],[618,1060],[605,1105]],[[585,1120],[520,1150],[450,1175],[385,1195],[330,1210]]];
+function poly(pts,fill,stroke,lw){ctx.beginPath();pts.forEach((p,i)=>{const[a,b]=w2s(p[0],p[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.stroke();}}
+function blob(x,y,r,fill){const[a,b]=w2s(x,y);ctx.beginPath();ctx.arc(a,b,r*view.s,0,7);ctx.fillStyle=fill;ctx.fill();}
+function label(txt,x,y,size,color,align){const[a,b]=w2s(x,y);ctx.font="700 "+Math.max(9,size*view.s)+"px system-ui";ctx.textAlign=align||"center";ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillText(txt,a+1,b+1);ctx.fillStyle=color||"#fff";ctx.fillText(txt,a,b);}
+function road(pts,color,w){ctx.beginPath();pts.forEach((p,i)=>{const[a,b]=w2s(p[0],p[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b);});ctx.strokeStyle=color;ctx.lineWidth=Math.max(1.2,w*view.s);ctx.lineJoin="round";ctx.stroke();}
+function draw(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#07304a");g.addColorStop(1,"#041e33");
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // ocean grid (official map grid feel)
+ ctx.strokeStyle="rgba(0,229,255,.07)";ctx.lineWidth=1;
+ for(let gx=100;gx<=900;gx+=100){const[a]=w2s(gx,0);ctx.beginPath();ctx.moveTo(a,0);ctx.lineTo(a,H);ctx.stroke();}
+ for(let gy=100;gy<=1300;gy+=100){const[,b]=w2s(0,gy);ctx.beginPath();ctx.moveTo(0,b);ctx.lineTo(W,b);ctx.stroke();}
+ // land
+ poly(LAND,"#1d3a2a","#e8d9a0",Math.max(2,5*view.s));
+ poly(LAND,"rgba(46,90,58,.55)");
+ // swamp Grassrivers
+ blob(430,930,95,"rgba(30,80,60,.8)");blob(380,890,60,"rgba(24,70,52,.8)");blob(470,975,55,"rgba(24,70,52,.7)");
+ // Mount Kalaga hills
+ [[470,270,55],[530,300,45],[430,320,40],[560,250,38]].forEach(h=>blob(h[0],h[1],h[2],"rgba(90,80,60,.75)"));
+ // Lake Leonida
+ blob(665,500,42,"#0a4a6e");blob(640,530,26,"#0a4a6e");
+ // Vice City urban
+ blob(705,705,78,"rgba(70,60,110,.85)");blob(680,770,45,"rgba(60,52,95,.8)");
+ // Vice Beach island + bay islands
+ poly(BEACH,"#2a4a3a","#e8d9a0",Math.max(1.5,4*view.s));
+ blob(770,705,20,"#2a4a3a");blob(795,750,17,"#2a4a3a");blob(735,650,15,"#2a4a3a"); // Vespucci/Starfish/Waxman
+ blob(268,405,26,"#1d3a2a"); // Draper Island
+ // Keys chain
+ KEYS.forEach(chain=>{road(chain,"#e8d9a0",7);chain.forEach(p=>blob(p[0],p[1],17,"#2a4a3a"));});
+ blob(300,1215,30,"#2a4a3a"); // Goose Key / Mile Zero
+ // roads
+ road([[705,705],[640,720],[600,800],[600,900],[605,1010],[605,1105]],"#ffd54f",4); // to Keys
+ road([[705,705],[700,610],[660,520],[600,490],[520,520],[400,520],[300,500]],"#ffd54f",4); // west
+ road([[705,705],[740,590],[745,470],[720,340],[700,200]],"rgba(255,213,79,.7)",3.5); // east coast
+ road([[300,500],[300,640],[300,730],[340,850],[400,950]],"rgba(255,213,79,.7)",3.5); // gulf coast
+ road([[600,490],[560,380],[500,300],[500,200]],"rgba(255,213,79,.55)",3);
+ // region labels
+ if(view.s>0.28){
+  label("MOUNT KALAGA",500,255,26,"#d8cfae");
+  label("PORT GELLHORN",300,470,22,"#ffe9b0");
+  label("AMBROSIA",590,465,22,"#ffe9b0");
+  label("VICE CITY",700,700,30,"#ff9ecb");
+  label("Vice Beach",812,720,17,"#ffd1e8");
+  label("GRASSRIVERS",425,915,20,"#9fe8c0");
+  label("HAMLET",600,880,18,"#ffe9b0");
+  label("LEONIDA KEYS",520,1085,19,"#a0e8ff");
+  label("Key Lento",605,1075,16,"#fff");
+  label("Mile Zero",300,1265,16,"#ffb0b0");
+  label("CAPRI",300,705,16,"#ffe9b0");
+  label("WATSON BAY",420,1035,15,"#9fe8c0");
+  label("BELVILLE",700,585,15,"#ffe9b0");
+  label("BONANZA",500,175,15,"#ffe9b0");
+  label("VCIA ✈",610,825,15,"#a0e8ff");
+ }
+ drawMarkers();
+}
+function visiblePoints(){return P.filter(p=>activeCats.has(p.cat));}
+function clusters(){
+ const pts=visiblePoints().map(p=>({p,s:w2s(p.x,p.y)}));
+ const used=new Set(),out=[];
+ const R=view.s<0.55?52:0; // cluster only when zoomed out
+ for(const a of pts){if(used.has(a.p.id))continue;
+  const group=[a];used.add(a.p.id);
+  if(R)for(const b of pts){if(used.has(b.p.id))continue;
+   if(Math.hypot(a.s[0]-b.s[0],a.s[1]-b.s[1])<R){group.push(b);used.add(b.p.id);}}
+  out.push(group);}
+ return out;
+}
+let hitList=[];
+function drawMarkers(){
+ hitList=[];
+ for(const group of clusters()){
+  const cx=group.reduce((s,g)=>s+g.s[0],0)/group.length;
+  const cy=group.reduce((s,g)=>s+g.s[1],0)/group.length;
+  if(cx<-60||cx>W+60||cy<-60||cy>H+60)continue;
+  if(group.length>1){
+   ctx.beginPath();ctx.arc(cx,cy,19,0,7);ctx.fillStyle="rgba(20,26,46,.94)";ctx.fill();
+   ctx.strokeStyle="#ff2e88";ctx.lineWidth=2.5;ctx.stroke();
+   ctx.fillStyle="#fff";ctx.font="800 14px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(group.length,cx,cy+1);ctx.textBaseline="alphabetic";
+   hitList.push({x:cx,y:cy,r:24,cluster:group});
+  }else{
+   const p=group[0].p,c=CATS[p.cat],done=found.has(p.id);
+   const r=selected===p.id?19:15;
+   ctx.beginPath();ctx.arc(cx,cy,r,0,7);
+   ctx.fillStyle=done?"rgba(29,92,58,.95)":"rgba(16,20,38,.94)";ctx.fill();
+   ctx.strokeStyle=selected===p.id?"#fff":c.color;ctx.lineWidth=selected===p.id?3.5:2.5;ctx.stroke();
+   ctx.font=(r+2)+"px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillText(done?"✓":c.icon,cx,cy+1);ctx.textBaseline="alphabetic";
+   if(view.s>1.45){ctx.font="600 11px system-ui";ctx.fillStyle="rgba(0,0,0,.6)";
+    const nm=p.name.length>26?p.name.slice(0,25)+"…":p.name;
+    ctx.fillText(nm,cx+1,cy+r+13);ctx.fillStyle="#fff";ctx.fillText(nm,cx,cy+r+12);}
+   hitList.push({x:cx,y:cy,r:26,p});
+  }
+ }
+}
+/* ---- interaction: pan / pinch / wheel / dblclick / tap ---- */
+const pointers=new Map();let pinchD=0,moved=0,lastTap=0;
+cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId);}catch(_){}pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+ if(pointers.size===2){const[a,b]=[...pointers.values()];pinchD=Math.hypot(a.x-b.x,a.y-b.y);}});
+cv.addEventListener("pointermove",e=>{
+ if(!pointers.has(e.pointerId))return;
+ const prev=pointers.get(e.pointerId);
+ const dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===1){moved+=Math.abs(dx)+Math.abs(dy);view.x-=dx/view.s;view.y-=dy/view.s;draw();}
+ else if(pointers.size===2){
+  const[a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);
+  const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const r=wrap.getBoundingClientRect();
+  zoomAt(mx-r.left,my-r.top,d/pinchD);pinchD=d;moved+=10;}
+});
+function endPointer(e){
+ const wasTap=pointers.size===1&&moved<8;
+ pointers.delete(e.pointerId);
+ if(wasTap){
+  const r=wrap.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const now=Date.now();
+  const hit=[...hitList].reverse().find(h=>Math.hypot(h.x-x,h.y-y)<h.r);
+  if(hit&&hit.p){openCard(hit.p);lastTap=0;return;}
+  if(hit&&hit.cluster){zoomAt(hit.x,hit.y,1.9);lastTap=0;return;}
+  if(now-lastTap<320){zoomAt(x,y,1.7);lastTap=0;}else lastTap=now;
+ }
+}
+cv.addEventListener("pointerup",endPointer);
+cv.addEventListener("pointercancel",e=>pointers.delete(e.pointerId));
+cv.addEventListener("wheel",e=>{e.preventDefault();const r=wrap.getBoundingClientRect();
+ zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.18:0.85);},{passive:false});
+function zoomAt(sx,sy,f){
+ const[wx,wy]=s2w(sx,sy);
+ view.s=Math.max(0.16,Math.min(3.2,view.s*f));
+ const[nx,ny]=s2w(sx,sy);view.x+=wx-nx;view.y+=wy-ny;draw();
+}
+document.getElementById("zin").onclick=()=>zoomAt(W/2,H/2,1.4);
+document.getElementById("zout").onclick=()=>zoomAt(W/2,H/2,0.72);
+document.getElementById("zreset").onclick=fitView;
+/* ---- UI ---- */
+const $=id=>document.getElementById(id);
+function renderFilters(){
+ const f=$("filters");f.innerHTML="";
+ const all=document.createElement("button");all.className="chip"+(activeCats.size===Object.keys(CATS).length?" on":"");
+ all.textContent="🌴 "+T[lang].all+" ("+P.length+")";
+ all.onclick=()=>{activeCats=new Set(Object.keys(CATS));renderFilters();draw();};f.appendChild(all);
+ for(const[k,c]of Object.entries(CATS)){
+  const n=P.filter(p=>p.cat===k).length;
+  const b=document.createElement("button");b.className="chip"+(activeCats.has(k)?" on":"");
+  b.style.borderColor=c.color;b.textContent=c.icon+" "+c[lang]+" ("+n+")";
+  b.onclick=()=>{activeCats.has(k)?activeCats.delete(k):activeCats.add(k);renderFilters();draw();};
+  f.appendChild(b);}
+}
+function renderProgress(){
+ $("progtxt").textContent="⭐ "+T[lang].found+": "+found.size+" "+T[lang].of+" "+P.length;
+ $("barfill").style.width=(100*found.size/P.length)+"%";
+}
+function openCard(p){
+ selected=p.id;const c=CATS[p.cat];
+ $("cname").textContent=c.icon+" "+p.name;
+ $("cmeta").innerHTML='<span class="tag" style="border-color:'+c.color+'">'+c[lang]+'</span>'+
+  '<span class="tag">📍 '+p.area+'</span>'+
+  '<span class="tag '+(p.conf==="ok"?"ok":"un")+'">'+(p.conf==="ok"?T[lang].ok:T[lang].un)+'</span>';
+ $("lhow").textContent=T[lang].how;$("lnote").textContent=T[lang].note;
+ $("chow").textContent=lang==="lt"?p.how_lt:p.how_en;
+ $("cnote").textContent=lang==="lt"?p.note_lt:p.note_en;
+ const fb=$("foundbtn");const done=found.has(p.id);
+ fb.textContent=done?T[lang].unmark:T[lang].mark;fb.className=done?"done":"";
+ fb.onclick=()=>{done?found.delete(p.id):found.add(p.id);
+  localStorage.setItem("gta6found",JSON.stringify([...found]));renderProgress();openCard(p);draw();};
+ $("card").classList.add("show");draw();
+}
+$("close").onclick=()=>{$("card").classList.remove("show");selected=null;draw();};
+function goTo(p){view.x=p.x;view.y=p.y;view.s=Math.max(view.s,1.15);draw();openCard(p);}
+/* search */
+const searchEl=$("search"),resEl=$("results");
+searchEl.addEventListener("input",()=>{
+ const q=searchEl.value.trim().toLowerCase();
+ if(q.length<2){resEl.style.display="none";return;}
+ const hits=P.filter(p=>(p.name+" "+p.area+" "+CATS[p.cat].lt+" "+CATS[p.cat].en).toLowerCase().includes(q)).slice(0,12);
+ resEl.innerHTML=hits.map(p=>'<div data-id="'+p.id+'">'+CATS[p.cat].icon+" <b>"+p.name+'</b><br><span class="rc">📍 '+p.area+" · "+CATS[p.cat][lang]+"</span></div>").join("");
+ resEl.style.display=hits.length?"block":"none";
+ resEl.querySelectorAll("div").forEach(d=>d.onclick=()=>{
+  const p=P.find(x=>x.id===d.dataset.id);activeCats.add(p.cat);renderFilters();
+  resEl.style.display="none";searchEl.value="";searchEl.blur();goTo(p);});
+});
+document.addEventListener("click",e=>{if(!e.target.closest("#searchwrap"))resEl.style.display="none";});
+function applyLang(){
+ document.documentElement.lang=lang;
+ $("subtitle").textContent=T[lang].sub;
+ searchEl.placeholder="🔍 "+T[lang].search;
+ $("hint").textContent=T[lang].hint;
+ $("foot").textContent=T[lang].foot;
+ $("langbtn").textContent=lang==="lt"?"EN":"LT";
+ renderFilters();renderProgress();
+ if(selected){const p=P.find(x=>x.id===selected);if(p)openCard(p);}
+}
+$("langbtn").onclick=()=>{lang=lang==="lt"?"en":"lt";localStorage.setItem("gta6lang",lang);applyLang();};
+addEventListener("resize",resize);
+resize();fitView();applyLang();
+window.__gta6={P,CATS,view:()=>view,found:()=>found,goTo,openCard,
+ setView:(x,y,s)=>{view={x,y,s};draw();}};
+</script>
+</body>
+</html>
