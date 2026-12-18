@@ -17,6 +17,9 @@ h1 .vi{background:linear-gradient(90deg,var(--acc),var(--gold));-webkit-backgrou
 .sub{font-size:11px;color:var(--mut)}
 .spacer{flex:1}
 .langbtn{background:var(--panel2);color:var(--txt);border:1px solid #33406e;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
+#mapswitch{display:flex;border:1px solid #33406e;border-radius:8px;overflow:hidden;flex:0 0 auto}
+#mapswitch button{background:var(--panel);color:var(--mut);border:none;padding:6px 8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+#mapswitch button.on{background:linear-gradient(90deg,#3a1230,#14263a);color:#fff}
 #searchwrap{position:relative;margin-top:8px}
 #search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #33406e;background:var(--panel);color:var(--txt);font-size:15px;outline:none}
 #search:focus{border-color:var(--acc2)}
@@ -87,6 +90,7 @@ footer a{color:var(--acc2)}
   <div class="hrow">
     <div><h1>GTA <span class="vi">VI</span> · LEONIDA</h1><div class="sub" id="subtitle"></div></div>
     <div class="spacer"></div>
+    <div id="mapswitch" role="group" aria-label="Map"><button id="mapclean">🗺️ Švarus</button><button id="mapposter">Posteris</button></div>
     <button class="langbtn" id="langbtn">EN</button>
   </div>
   <div id="searchwrap">
@@ -580,12 +584,14 @@ const P=[
 const T={
  lt:{sub:"Interaktyvus žemėlapis · vietos iš gidų, žymės apytikslės",search:"Ieškoti vietos, auto, misijos…",hint:"Pirštais: zoom + vilkimas · bakstelėk žymeklį",
   found:"Surasta",of:"iš",how:"Kaip gauti",note:"Pastabos",ok:"✓ Patvirtinta gidų",un:"⚠️ Nepatvirtinta",
-  mark:"✓ Pažymėti kaip surastą",unmark:"↩ Atžymėti (dar nesurasta)",all:"Visi",missions:"Misijos atlikta",mhow:"Pradžia / reikalavimai",mnote:"Aprašymas / atlygis",mmark:"✓ Pažymėti kaip atliktą",munmark:"↩ Atžymėti (dar neatlikta)",story:"Story misija",side:"Šalutinė misija",heist:"Heist / paruošimas",chapter:"Skyrius",anyChapter:"Bet kuris skyrius",chShort:"sk.",sideShort:"Šalutinės",list:"Sąrašas",missionList:"Misijų sąrašas",
-  foot:"Fonas: tikras in-game pause žemėlapis be didelių county užrašų (Rockstar žaidimo failai, per LeonidaPedia). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com ir kt. Misijų žymės rodo pradžios rajoną. Ne Rockstar produktas."},
+  mark:"✓ Pažymėti kaip surastą",unmark:"↩ Atžymėti (dar nesurasta)",all:"Visi",missions:"Misijos atlikta",mhow:"Pradžia / reikalavimai",mnote:"Aprašymas / atlygis",mmark:"✓ Pažymėti kaip atliktą",munmark:"↩ Atžymėti (dar neatlikta)",story:"Story misija",side:"Šalutinė misija",heist:"Heist / paruošimas",chapter:"Skyrius",anyChapter:"Bet kuris skyrius",chShort:"sk.",sideShort:"Šalutinės",list:"Sąrašas",missionList:"Misijų sąrašas",mapClean:"🗺️ Švarus",mapPoster:"Posteris",
+  foot:"Fonas: tikras in-game pause žemėlapis be didelių county užrašų (Rockstar žaidimo failai, per LeonidaPedia). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com ir kt. Misijų žymės rodo pradžios rajoną. Ne Rockstar produktas.",
+  footPoster:"Fonas: oficialus Rockstar Leonida posteris su county užrašais (nemokamas plakatas, 2026-11-19). Žymės rodo sritį, ne tikslią vietą. Šaltiniai: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com ir kt. Misijų žymės rodo pradžios rajoną. Ne Rockstar produktas."},
  en:{sub:"Interactive map · spots from guides, pins approximate",search:"Search a place, car, mission…",hint:"Pinch to zoom · drag · tap a marker",
   found:"Found",of:"of",how:"How to get it",note:"Notes",ok:"✓ Confirmed by guides",un:"⚠️ Unconfirmed",
-  mark:"✓ Mark as found",unmark:"↩ Unmark (not found yet)",all:"All",missions:"Missions done",mhow:"Start / requirements",mnote:"Description / reward",mmark:"✓ Mark as completed",munmark:"↩ Unmark (not done yet)",story:"Story mission",side:"Side mission",heist:"Heist / setup",chapter:"Chapter",anyChapter:"Any chapter",chShort:"Ch.",sideShort:"Side",list:"List",missionList:"Mission list",
-  foot:"Background: real in-game pause map without giant county labels (Rockstar game files, via LeonidaPedia). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com etc. Mission pins mark the start area. Not a Rockstar product."}
+  mark:"✓ Mark as found",unmark:"↩ Unmark (not found yet)",all:"All",missions:"Missions done",mhow:"Start / requirements",mnote:"Description / reward",mmark:"✓ Mark as completed",munmark:"↩ Unmark (not done yet)",story:"Story mission",side:"Side mission",heist:"Heist / setup",chapter:"Chapter",anyChapter:"Any chapter",chShort:"Ch.",sideShort:"Side",list:"List",missionList:"Mission list",mapClean:"🗺️ Clean",mapPoster:"Poster",
+  foot:"Background: real in-game pause map without giant county labels (Rockstar game files, via LeonidaPedia). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com etc. Mission pins mark the start area. Not a Rockstar product.",
+  footPoster:"Background: official Rockstar Leonida poster with county labels (free poster, 19 Nov 2026). Pins mark the area, not the exact step. Sources: gtahowto.com, openleonida.com, lootmapped.com, gta6heists.com, gta6base.net, leonidata.com, gtaplaybook.com etc. Mission pins mark the start area. Not a Rockstar product."}
 };
 let lang=localStorage.getItem("gta6lang")||"lt";
 let found=new Set(JSON.parse(localStorage.getItem("gta6found")||"[]"));
@@ -605,27 +611,42 @@ function fitView(){view={x:492,y:665,s:Math.min(W/880,H/1240)};draw();} /* land 
 const w2s=(x,y)=>[(x-view.x)*view.s+W/2,(y-view.y)*view.s+H/2];
 const s2w=(x,y)=>[(x-W/2)/view.s+view.x,(y-H/2)/view.s+view.y];
 /* ---- real official Leonida map (Rockstar free poster, 2026-11-19), world 1000x1368 ---- */
+/* Two selectable backgrounds, same world coords (1000x1368) so pins stay
+   in place in both: clean in-game map (tiles2/) and official poster (tiles/). */
+const MAPS={
+ clean:{base:"map.jpg?v=4",dir:"tiles2/",ver:"?v=4",tile:2048,w:10290,h:14077,maxTx:5,maxTy:6,minS:1.4},
+ poster:{base:"map-poster.jpg?v=1",dir:"tiles/",ver:"?v=1",tile:1024,w:5775,h:7900,maxTx:5,maxTy:7,minS:1.2}
+};
+let mapMode=localStorage.getItem("gta6map")==="poster"?"poster":"clean";
 const mapImg=new Image();let mapReady=false;
 mapImg.onload=()=>{mapReady=true;draw();};
-mapImg.src="map.jpg?v=4";
+function setMapMode(m){
+ mapMode=m;localStorage.setItem("gta6map",m);mapReady=false;
+ mapImg.src=MAPS[m].base;
+ const c=document.getElementById("mapclean"),po=document.getElementById("mapposter");
+ if(c){c.classList.toggle("on",m==="clean");po.classList.toggle("on",m==="poster");}
+ const f=document.getElementById("foot");
+ if(f&&typeof T!=="undefined")f.textContent=m==="poster"?T[lang].footPoster:T[lang].foot;
+ draw();
+}
 /* Clean in-game pause map (no giant county labels), extracted from game
    files via LeonidaPedia (14336x16384), aligned to poster world coords
    by land-mask matching (scale 10.29 px/world unit, offset 2002,1320)
    and cropped to the world extent: 10290x14077. Cut into 2048px tiles
    (6x7) in tiles2/. Base map.jpg (2200px) shows underneath while tiles
    load; only visible tiles are fetched and cached. */
-const TILE=2048,IMG_W=10290,IMG_H=14077,SX=IMG_W/1000,SY=IMG_H/1368;
 const tileCache=new Map();
 function getTile(tx,ty){
- const k=tx+"_"+ty;let t=tileCache.get(k);
- if(!t){t=new Image();t.onload=()=>draw();t.src="tiles2/"+k+".jpg?v=4";tileCache.set(k,t);}
+ const M=MAPS[mapMode],k=mapMode+"/"+tx+"_"+ty;let t=tileCache.get(k);
+ if(!t){t=new Image();t.onload=()=>draw();t.src=M.dir+tx+"_"+ty+".jpg"+M.ver;tileCache.set(k,t);}
  return t;
 }
 function drawTiles(){
- if(view.s<1.4)return; /* base map is sharp enough below this */
+ const M=MAPS[mapMode],SX=M.w/1000,SY=M.h/1368,TILE=M.tile;
+ if(view.s<M.minS)return; /* base map is sharp enough below this */
  const[x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);
- const tx0=Math.max(0,Math.floor(x0*SX/TILE)),tx1=Math.min(5,Math.floor(x1*SX/TILE));
- const ty0=Math.max(0,Math.floor(y0*SY/TILE)),ty1=Math.min(6,Math.floor(y1*SY/TILE));
+ const tx0=Math.max(0,Math.floor(x0*SX/TILE)),tx1=Math.min(M.maxTx,Math.floor(x1*SX/TILE));
+ const ty0=Math.max(0,Math.floor(y0*SY/TILE)),ty1=Math.min(M.maxTy,Math.floor(y1*SY/TILE));
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
   const t=getTile(tx,ty);
   if(!t.complete||!t.naturalWidth)continue;
@@ -889,7 +910,8 @@ function applyLang(){
  $("subtitle").textContent=T[lang].sub;
  searchEl.placeholder="🔍 "+T[lang].search;
  $("hint").textContent=T[lang].hint;
- $("foot").textContent=T[lang].foot;
+ $("foot").textContent=mapMode==="poster"?T[lang].footPoster:T[lang].foot;
+ $("mapclean").textContent=T[lang].mapClean;$("mapposter").textContent=T[lang].mapPoster;
  $("langbtn").textContent=lang==="lt"?"EN":"LT";
  renderFilters();renderProgress();
  if($("listpanel").classList.contains("show"))renderList();
@@ -897,9 +919,12 @@ function applyLang(){
 }
 $("langbtn").onclick=()=>{lang=lang==="lt"?"en":"lt";localStorage.setItem("gta6lang",lang);applyLang();};
 addEventListener("resize",resize);
+$("mapclean").onclick=()=>setMapMode("clean");
+$("mapposter").onclick=()=>setMapMode("poster");
+setMapMode(mapMode);
 resize();fitView();applyLang();
 window.__gta6={P,CATS,view:()=>view,found:()=>found,goTo,openCard,visiblePoints,renderList,
- chapterFilter:()=>chapterFilter,
+ chapterFilter:()=>chapterFilter,mapMode:()=>mapMode,setMapMode,
  setChapter:v=>{chapterFilter=v;if(v!=="all")activeCats.add("mission");renderFilters();renderChapterBar();draw();},
  setView:(x,y,s)=>{view={x,y,s};draw();}};
 </script>
