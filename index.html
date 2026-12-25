@@ -186,7 +186,7 @@ const P=[
  how_lt:"Viešbučio automobilių aikštelė Capri pietvakariuose. Reikia Slim Jim (perkamas lombarduose).",
  how_en:"Hotel car park in south-west Capri. Needs a Slim Jim (buy at pawn shops).",
  note_lt:"1930-ųjų hot rod, registracija ~$6 550.",note_en:"1930s hot rod, about $6,550 to register."},
-{id:"monster",cat:"car",x:468,y:698,name:"Vapid Beer Monster Marshall",area:"Thrillbilly Mud Club",conf:"ok",
+{id:"monster",cat:"car",x:468,y:691,name:"Vapid Beer Monster Marshall",area:"Thrillbilly Mud Club",conf:"ok",
  how_lt:"Stovi ant platformos Thrillbilly Mud Club — nuvažiuok nuo platformos.",
  how_en:"Sits on a platform at the Thrillbilly Mud Club — drive it off.",
  note_lt:"Alaus skardinės monster truck. Negalima registruoti.",note_en:"Beer-can monster truck. Cannot be registered."},
@@ -196,7 +196,7 @@ const P=[
  note_lt:"Gidai sako — šį tanką gali pasilikti (respawn'ina).",note_en:"Guides say you keep this tank (it respawns)."},
 
 /* ---- MOTORCYCLES ---- */
-{id:"alvinoburnished",cat:"bike",x:782,y:700,name:"Principe Burnished Alvino (greičiausias)",area:"Starfish Island garažas, Vice City",conf:"ok",
+{id:"alvinoburnished",cat:"bike",x:788,y:702,name:"Principe Burnished Alvino (greičiausias)",area:"Starfish Island garažas, Vice City",conf:"ok",
  how_lt:"Atviras garažas kairėje nuo dvaro įėjimo Starfish Island. Jei nėra — išsaugok ir perkrauk žaidimą.",
  how_en:"Open garage left of a mansion entrance on Starfish Island. If missing, save and reload.",
  note_lt:"Greičiausias motociklas žaidime (greitis 7.6). Vienetinis violetinis chromas.",note_en:"Fastest bike in the game (speed 7.6). One-off purple chrome."},
@@ -399,7 +399,7 @@ const P=[
  how_lt:"Sherwin Boatworks aikštelė Southwind: Dodo angare ir prie prieplaukos. Be žvaigždučių, 1 skyrius.",
  how_en:"Sherwin Boatworks lot in Southwind: Dodos in the hangar and moored off the dock. No wanted level, Chapter 1.",
  note_lt:"Leidžiasi ant vandens ir žemės.",note_en:"Lands on water and land."},
-{id:"blazing",cat:"plane",x:342,y:876,name:"Lapwing Blazing Mallard + Stolen Valor 300-H",area:"Henry J Edwards Airport, Bobcat Key",conf:"ok",
+{id:"blazing",cat:"plane",x:356,y:895,name:"Lapwing Blazing Mallard + Stolen Valor 300-H",area:"Henry J Edwards Airport, Bobcat Key",conf:"ok",
  how_lt:"Blazing Mallard (liepsnų lipdukai) angare, Stolen Valor 300-H ~100 m į šiaurės vakarus nuo oro uosto.",
  how_en:"Blazing Mallard (flame decals) in the hangar, Stolen Valor 300-H about 100 m north-west of the airport.",
  note_lt:"Du vienetiniai lėktuvai vienoje vietoje.",note_en:"Two one-off planes in one place."},
@@ -436,7 +436,7 @@ const P=[
  how_lt:"Privati aikštelė ~350 m į pietryčius nuo Binco parduotuvės Hamlet. Sargyba prie vartų — lipk per šoninę tvorą, išskridimas jų nealarmuoja.",
  how_en:"Private helipad ~350 m south-east of the Binco store in Hamlet. Guards at the gate — climb the side fence; flying off doesn't alert them.",
  note_lt:"Be žvaigždučių, jei eini per tvorą.",note_en:"No wanted level if you use the fence."},
-{id:"buzzard-wildhog",cat:"heli",x:255,y:609,name:"Bottcher Buzzard (Wild Hog)",area:"Wild Hog Point, Port Gellhorn",conf:"ok",
+{id:"buzzard-wildhog",cat:"heli",x:259,y:606,name:"Bottcher Buzzard (Wild Hog)",area:"Wild Hog Point, Port Gellhorn",conf:"ok",
  how_lt:"Ant aikštelės ~250 m į rytus nuo Wild Hog kyšulio. Be karinės bazės rizikos.",
  how_en:"On the helipad about 250 m east of Wild Hog Point. Without the military base risk.",
  note_lt:"Saugesnis Buzzard nei Mile Zero.",note_en:"A safer Buzzard than Mile Zero."},
@@ -768,7 +768,8 @@ function draw(){
 function visiblePoints(){return P.filter(p=>activeCats.has(p.cat)&&inChapter(p));}
 /* Declutter: deterministic jitter + gentle repulsion so near-identical
    coordinates never stack exactly on top of each other. Display coords
-   (_x,_y) stay within ~10 world units of the real pin. */
+   (_x,_y) stay within ~6 world units of the real pin (cap lowered
+   2026-12-25: a 10-unit push put shore pins into the water). */
 (function declutter(){
  const seen=new Map();
  for(const p of P){p._x=p.x;p._y=p.y;
@@ -783,7 +784,7 @@ function visiblePoints(){return P.filter(p=>activeCats.has(p.cat)&&inChapter(p))
     a._x-=ux*push;a._y-=uy*push;b._x+=ux*push;b._y+=uy*push;}}
   for(const p of P){p._x+=(p.x-p._x)*0.06;p._y+=(p.y-p._y)*0.06;
    const dx=p._x-p.x,dy=p._y-p.y,d=Math.hypot(dx,dy);
-   if(d>10){p._x=p.x+dx/d*10;p._y=p.y+dy/d*10;}}}
+   if(d>6){p._x=p.x+dx/d*6;p._y=p.y+dy/d*6;}}}
 })();
 /* Screen-space clustering at EVERY zoom level: dense city pins group into
    a count bubble until you zoom close enough to separate them. */
